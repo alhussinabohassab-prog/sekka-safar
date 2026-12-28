@@ -540,7 +540,7 @@ function view(x,z,h){cam.rotation.order='YXZ';
  const sp=paused?0:Math.min(Math.abs(v),110),fov=(cam.aspect<1?78:62)+Math.max(0,sp-15)*.27+(inside?8:0);if(Math.abs(cam.fov-fov)>.05){cam.fov+=(fov-cam.fov)*.08;cam.updateProjectionMatrix()}
  $('rush').style.opacity=Math.max(0,Math.min(.75,(sp-28)/55));const c=Math.cos(h),n=Math.sin(h);
  if(inside){const ox=-.32,oz=.42;cam.position.set(x+ox*c+oz*n,1.5,z-ox*n+oz*c);cam.rotation.set(-.11+lp,h+ly-.1,0)}
- else{let d=Math.atan2(Math.sin(h-camH),Math.cos(h-camH));if(Math.abs(d)>2)camH=h;else camH+=d*.1;const a=camH+ly;cam.position.set(x+Math.sin(a)*10,4.5-lp*5,z+Math.cos(a)*10);cam.lookAt(x-Math.sin(a)*6,1.2,z-Math.cos(a)*6)}
+ else{let d=Math.atan2(Math.sin(h-camH),Math.cos(h-camH));if(Math.abs(d)>2)camH=h;else camH+=d*.1;const a=camH+ly;const far=mcKind?15:10;cam.position.set(x+Math.sin(a)*far,(mcKind?8:4.5)-lp*5,z+Math.cos(a)*far);cam.lookAt(x-Math.sin(a)*6,1.2,z-Math.cos(a)*6)}
  if(sp>30){const q=(sp-30)*.00045;cam.position.x+=(Math.random()-.5)*q;cam.position.y+=(Math.random()-.5)*q}}
 /* highway radar poles */
 const radarG=new THREE.Group();{cyl(.14,5,0xdddddd,0,2.5,0,radarG,8);box(.9,.6,.5,0x222222,0,5.1,0,radarG);cyl(.14,.1,0x66ccff,0,5.1,.28,radarG,12).rotation.x=Math.PI/2;const p=new THREE.Mesh(new THREE.PlaneGeometry(2.6,1),new THREE.MeshBasicMaterial({map:label('رادار 120',300,120,'#a3261c')}));p.position.y=3.6;radarG.add(p)}sc.add(radarG);
@@ -792,7 +792,7 @@ function townFrame(dt,now){const k=CARS[save.car],T=town,steer=(key.R?1:0)-(key.
   if(lotHit(T.x,T.z,T.h)&&!lotHit(ox,oz,oh)){T.x=ox;T.z=oz;T.h=oh;v*=-.2}
   /* red light: crossing into a junction box */
   const inJ=(x,z)=>Math.abs(x-snap(x))<HW&&Math.abs(z-snap(z))<HW;
-  if(inJ(T.x,T.z)&&!inJ(ox,oz)&&Math.abs(v)>2){const ax=Math.abs(T.x-ox)>Math.abs(T.z-oz)?0:1;if(sig(ax)===0&&!job){save.money-=500;persist();toast('كسرت الإشارة! غرامة 500 جنيه 🚦',4)}}
+  if(inJ(T.x,T.z)&&!inJ(ox,oz)&&Math.abs(v)>2){const ax=Math.abs(T.x-ox)>Math.abs(T.z-oz)?0:1;if(sig(ax)===0&&!job&&!noFines()){save.money-=500;persist();toast('كسرت الإشارة! غرامة 500 جنيه 🚦',4)}}
   }
   parked.forEach((p,i)=>p.g.parent&&(save.gfx==='low'&&i>6?tsc.remove(p.g):0));
   for(const p of parked){if(!p.g.parent&&save.gfx!=='low')tsc.add(p.g);if(Math.hypot(p.x-T.x,p.z-T.z)>190)park(p,T);else if(!T.foot&&p.g.parent&&p.g.visible&&touches(T.x,T.z,T.h,p.g,p.x,p.z,p.g.rotation.y)&&!(touches(ox,oz,oh,p.g,p.x,p.z,p.g.rotation.y)&&Math.hypot(p.x-T.x,p.z-T.z)>Math.hypot(p.x-ox,p.z-oz))){T.x=ox;T.z=oz;T.h=oh;if(Math.abs(v)>3&&T.cool<=0){T.cool=1.5;save.money-=100;persist();toast('خبطت عربية راكنة! تصليح 100 جنيه',2)}v*=-.2}}
@@ -800,10 +800,11 @@ function townFrame(dt,now){const k=CARS[save.car],T=town,steer=(key.R?1:0)-(key.
   for(const c of tcars){const old=c.p;c.p+=c.v*c.dir*dt;const stop=snap(c.p+c.dir*13)-c.dir*13;
    if(sig(c.ax)!==2&&(old-stop)*c.dir<=0&&(c.p-stop)*c.dir>0)c.p=old;
    if(tcars.some(u=>u!==c&&u.ax===c.ax&&u.dir===c.dir&&u.line===c.line&&(u.p-old)*c.dir>0&&(u.p-c.p)*c.dir<7))c.p=old;
-   c.pull=(c.pull||0)+((sirenOn&&job&&Math.hypot((c.ax?c.line:c.p)-T.x,(c.ax?c.p:c.line)-T.z)<42?1:0)-(c.pull||0))*Math.min(1,dt*3);const lane=c.line+(c.ax?-c.dir:c.dir)*(4+c.pull*3.2),cx=c.ax?lane:c.p,cz=c.ax?c.p:lane,cry=c.ax?(c.dir>0?Math.PI:0):-c.dir*Math.PI/2;
-   if(!T.foot&&touches(T.x,T.z,T.h,c.g,cx,cz,cry)){c.p=old;if(!touches(ox,oz,oh,c.g,cx,cz,cry)){T.x=ox;T.z=oz;T.h=oh;if(Math.abs(v)>3&&T.cool<=0){T.cool=1.5;save.money-=100;persist();toast('خبطة! تصليح 100 جنيه',2);v*=-.2}else v=0}}
+   c.pull=(c.pull||0)+((sirenOn&&(job||mcKind)&&Math.hypot((c.ax?c.line:c.p)-T.x,(c.ax?c.p:c.line)-T.z)<42?1:0)-(c.pull||0))*Math.min(1,dt*3);const lane=c.line+(c.ax?-c.dir:c.dir)*(4+c.pull*3.2),cx=c.ax?lane:c.p,cz=c.ax?c.p:lane,cry=c.ax?(c.dir>0?Math.PI:0):-c.dir*Math.PI/2;
+   c.gone=!!mcKind&&Math.hypot(cx-T.x,cz-T.z)<48;
+   if(!T.foot&&!c.gone&&touches(T.x,T.z,T.h,c.g,cx,cz,cry)){c.p=old;if(!touches(ox,oz,oh,c.g,cx,cz,cry)){T.x=ox;T.z=oz;T.h=oh;if(Math.abs(v)>3&&T.cool<=0){T.cool=1.5;save.money-=100;persist();toast('خبطة! تصليح 100 جنيه',2);v*=-.2}else v=0}}
    if(Math.abs((c.ax?T.z:T.x)-c.p)>260||Math.abs((c.ax?T.x:T.z)-c.line)>260)spawn(c,T);
-   c.g.position.set(cx,0,cz);c.g.rotation.y=c.ax?(c.dir>0?Math.PI:0):-c.dir*Math.PI/2}
+   c.g.position.set(cx,c.gone?-60:0,cz);c.g.rotation.y=c.ax?(c.dir>0?Math.PI:0):-c.dir*Math.PI/2}
   if(toastT>0&&(toastT-=dt)<=0)$('toast').hidden=true;
   if(T.nav&&Math.hypot(T.x-T.nav.x,T.z-T.nav.z)<10){toast(owned(T.city,T.nav.k)?'حمد لله على السلامة، نورت فيلتك 🏡':'وصلت '+T.nav.n,5);T.nav=null}
   if(!T.foot&&T.gate&&Math.hypot(T.x-T.gate.x,T.z-T.gate.z)<7){const to=T.dest;leaveTown();startTrip(T.city,to);return}
@@ -956,19 +957,19 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/10
   const w=1000/trip.pace,was=city;city=tour||inLeg*w<700||(leg.km-inLeg)*w<700;
   if(city&&!was&&trip.leg>=0&&!tour)toast('داخل المدينة، خلي بالك من الإشارات');
   if(city&&S+260>nextL){if(Math.abs(nextL-cpS)>90)addLight(nextL);nextL+=230+Math.random()*80}else if(!city)nextL=Math.max(nextL,S+280);
-  for(const l of lights)if(S-v*dt<l.s&&S>=l.s&&phase(l)==='r'&&!job){save.money-=500;persist();toast('كسرت الإشارة! غرامة 500 جنيه 🚦',4)}
-  radar-=dt;if(!job&&city&&v*3.6>100&&radar<=0){radar=25;save.money-=200;persist();toast('رادار المدينة: غرامة سرعة 200 جنيه',4)}
+  for(const l of lights)if(S-v*dt<l.s&&S>=l.s&&phase(l)==='r'&&!job&&!noFines()){save.money-=500;persist();toast('كسرت الإشارة! غرامة 500 جنيه 🚦',4)}
+  radar-=dt;if(!job&&!noFines()&&city&&v*3.6>100&&radar<=0){radar=25;save.money-=200;persist();toast('رادار المدينة: غرامة سرعة 200 جنيه',4)}
   if(trip.done>=trip.km){trip.arrived=true;save.city=trip.to;const prize=Math.round(trip.km*4);save.money+=prize;persist();
    enterTown(trip.to,null);toast('وصلت '+C[trip.to][0]+' بالسلامة! +'+prize+' ج',6);return}
   /* radar */
-  if(S>=radS){if(!job&&v*3.6>120){save.money-=600;persist();toast('📸 رادار! '+Math.round(v*3.6)+' كم/س، غرامة 600',4)}radS=S+450+Math.random()*350}
+  if(S>=radS){if(!job&&!noFines()&&v*3.6>120){save.money-=600;persist();toast('📸 رادار! '+Math.round(v*3.6)+' كم/س، غرامة 600',4)}radS=S+450+Math.random()*350}
   /* checkpoint */
   const d=cpS-S;
   if(job&&!cpDone&&d<0)cpDone=true;
   if(!cpDone){if(d<260&&!warned){warned=true;toast('قدامك كمين الشرطة. هدّي ووقّف عنده 👮',5);addSign(S+110,'انتبه: كمين أمامك','#1f3f8f')}
-   if(d<16&&d>-12&&v<2)openCop(false);
+   if(d<16&&d>-12&&v<2)noFines()?cpDone=true:openCop(false);
    else if(d<-14){cpDone=true;chase=1;chaser.visible=true;chaser.userData.s=S-45;chaser.userData.t=0;toast('عدّيت الكمين! الشرطة وراك، اقف 🚨',5)}}
-  if(chase){const u=chaser.userData;u.t+=dt;u.s+=(Math.max(v*.9,8)+(S-u.s-8)*.6)*dt;u.s=Math.min(u.s,S-7);if(v<2&&u.t>1.5)openCop(true)}
+  if(chase){const u=chaser.userData;u.t+=dt;u.s+=(Math.max(v*.9,8)+(S-u.s-8)*.6)*dt;u.s=Math.min(u.s,S-7);if(v<2&&u.t>1.5)openCop(true)}if(noFines()&&chase){chase=0;chaser.visible=false}
   /* traffic */
   for(const t of traffic){const old=t.s;t.s+=t.v*dt;
    for(const l of lights)if(phase(l)!=='g'){if(!t.opp&&old<=l.s-3&&t.s>l.s-3)t.s=old;if(t.opp&&old>=l.s+11&&t.s<l.s+11)t.s=old}
@@ -977,7 +978,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/10
    const rel=t.s-S;
    if(rel<-30||rel>520)place(t,true);
    if(!t.opp&&Math.abs(t.s-cpS)<30&&!cpDone)t.s=cpS+40;
-   if(cool<=0&&v>3&&Math.abs(rel)<4.6&&Math.abs(t.x-X)<1.9){v*=.25;cool=1.5;save.money-=100;persist();toast('خبطة! تصليح 100 جنيه',2);t.s=S+(t.opp?-20:9)}}
+   if(cool<=0&&v>3&&(!mcKind||t.opp)&&Math.abs(rel)<4.6&&Math.abs(t.x-X)<1.9){v*=.25;cool=1.5;save.money-=100;persist();toast('خبطة! تصليح 100 جنيه',2);t.s=S+(t.opp?-20:9)}}
   if((msgT-=dt)<=0){msgT=.25;$('tt').textContent=`${C[trip.to][0]}\n${tour?(Math.max(0,trip.km-trip.done)/trip.pace).toFixed(1):Math.max(0,Math.ceil(trip.km-trip.done))} كم`;$('bar').firstChild.style.width=Math.min(100,trip.done/trip.km*100)+'%';$('money').textContent='💰'+save.money+' ج';$('kmh').textContent=Math.round(v*3.6);
    drawDash(Math.round(v*3.6))}
  }
@@ -991,7 +992,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/10
  if(trip){terrain();ground.material.map.offset.y=(S/100)%1}
  ground.material.color.setHex(kind==='agri'?0x6f9c45:kind==='mountain'?0xb08a62:0xd9bb7f);sea.visible=kind==='coast';sea.position.x=285+rx(-80);
  for(const d of decos){if(!d.g)deco(d);if(d.s<S-30){d.s+=56*9;deco(d)}const z=S-d.s;d.g.position.set(rx(z)+(d.side>0?10+d.off:-14-d.off),0,z)}
- for(const t of traffic){const z=S-t.s;t.g.position.set(t.x+rx(z),0,z)}
+ for(const t of traffic){const z=S-t.s;t.g.position.set(t.x+rx(z),mcKind&&!t.opp&&Math.abs(z)<60?-60:0,z)}
  lights=lights.filter(l=>{const z=S-l.s;l.g.position.set(rx(z),0,z);const p='ryg'.indexOf(phase(l));l.lamps.forEach((a,i)=>a.forEach(m=>m.scale.setScalar(i===p?1.25:.35)));if(z<30)return true;junk(l.g);return false});
  for(const d of decos)d.g.visible=!lights.some(l=>d.s-l.s>-12&&d.s-l.s<3);
  radarG.visible=!!trip&&radS-S<500;radarG.position.set(rx(S-radS)+10.5,0,S-radS);
@@ -1338,11 +1339,48 @@ let sirenOn=false,so=null,sg_=null,lamps=null;
 sirB.onclick=()=>{audio();sirenOn=!sirenOn;sirB.setAttribute('aria-pressed',sirenOn)};
 function fitLamps(){const id=job.id,y={police:2.02,doctor:2.6,fire:2.98}[id],z={police:.1,doctor:-1.3,fire:-2.2}[id],cs=id==='fire'?[0xff2a1a,0xffb000]:[0xff2a1a,0x1f6bff];
  lamps={car:me,m:cs.map((c,i)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(.5,.18,.34),new THREE.MeshBasicMaterial({color:c}));q.position.set(i?.4:-.4,y,z);me.add(q);return q})}}
-setInterval(()=>{const can=mode==='town'&&!!job&&town&&!town.foot&&!indoor;sirB.hidden=!can;if(!job){sirenOn=false;sirB.setAttribute('aria-pressed',false)}
+setInterval(()=>{const can=mode==='town'&&!!(job||mcKind)&&town&&!town.foot&&!indoor;sirB.hidden=!can;if(!job&&!mcKind){sirenOn=false;sirB.setAttribute('aria-pressed',false)}
  if(job&&(!lamps||lamps.car!==me))fitLamps();const t=performance.now()/1000,on=sirenOn&&can;
  if(job&&lamps){const f=(t*6|0)%2;lamps.m.forEach((q,i)=>q.visible=!on||i===f)}
  if(on&&ac&&!so){so=ac.createOscillator();so.type='sawtooth';sg_=ac.createGain();sg_.gain.value=0;so.connect(sg_);sg_.connect(ac.destination);so.start()}
- if(so){sg_.gain.value=on&&!mute&&!paused?.05:0;if(on){const id=job.id;so.frequency.value=id==='doctor'?((t*2|0)%2?960:720):id==='fire'?520+430*Math.abs((t/1.8%2)-1):650+750*((t*2.6)%1)}}},40);
+ if(so){sg_.gain.value=on&&!mute&&!paused?.05:0;if(on){const id=job?job.id:'police';so.frequency.value=id==='doctor'?((t*2|0)%2?960:720):id==='fire'?520+430*Math.abs((t/1.8%2)-1):650+750*((t*2.6)%1)}}},40);
+/* ====== motorcade ====== */
+function bike(){const g=new THREE.Group(),W_=mat(0xf2f2f2),D=mat(0x121316);
+ for(const z of[-.78,.72]){const w=cyl(.36,.16,0x0d0d0f,0,.36,z,g,16);w.rotation.z=Math.PI/2;const h=cyl(.16,.18,0xb9bec4,0,.36,z,g,10);h.rotation.z=Math.PI/2}
+ box(.34,.34,1.3,D,0,.62,0,g);box(.46,.3,.62,W_,0,.86,-.22,g);box(.56,.62,.26,W_,0,.92,-.68,g).rotation.x=-.25;box(.4,.3,.04,mat(0x27455e),0,1.3,-.66,g).rotation.x=-.45;
+ box(.3,.12,.6,D,0,.84,.34,g);for(const x of[-.3,.3])box(.24,.36,.5,W_,x,.78,.72,g);box(.7,.05,.05,D,0,1.14,-.5,g);box(.16,.1,.05,0xfff6c8,0,1.02,-.83,g);
+ const rider=person(0x14181d,0xf2f2f2);rider.scale.setScalar(.9);rider.position.set(0,.1,.2);rider.userData.legs.forEach(l=>l.rotation.x=1.15);rider.userData.arms.forEach(a=>a.rotation.x=1.05);rider.rotation.x=-.1;g.add(rider);
+ g.userData.lamps=[-.3,.3].map((x,i)=>box(.14,.14,.14,new THREE.MeshBasicMaterial({color:i?0x1f6bff:0xff2a1a}),x,1.1,.95,g));return g}
+function roofLamps(g,y){g.userData.lamps=[-.4,.4].map((x,i)=>box(.5,.18,.34,new THREE.MeshBasicMaterial({color:i?0x1f6bff:0xff2a1a}),x,y,.1,g));return g}
+const MC_MAKE={bike,cop:()=>roofLamps(police(),2.02),suv:i=>makeCar(CARS[i%2?3:2],'#0b0c0f'),truck:()=>roofLamps(pickup(),2.14)};
+/* each kind: [vehicle, metres ahead of you (negative is behind), metres to the side] */
+const MC={1:{n:'🏍️ موتوسيكلات الشرطة',at:[['bike',9,-3],['bike',9,-1],['bike',9,1],['bike',9,3],['bike',-8,-2.6],['bike',-8,2.6]]},
+ 2:{n:'🚓 موكب الشرطة',at:[['cop',10,-2.4],['cop',10,2.4],['cop',-10,-3],['cop',-10,3]]},
+ 3:{n:'👑 موكب الأدمن الكامل',at:[['bike',19,-4.2],['bike',19,-1.4],['bike',19,1.4],['bike',19,4.2],['cop',11,-2.6],['cop',11,2.6],['suv',-9,-3.2],['suv',-9,3.2],['suv',-16,-3.2],['suv',-16,3.2],['suv',-23,-3.2],['suv',-23,3.2],['truck',-31,-3],['truck',-31,3]]}};
+let mcKind=0,vip=false,mcCars=[],mcTrail=[],mcH=0;
+const noFines=()=>vip||!!mcKind;
+function setMotorcade(n){for(const c of mcCars)c.g.parent&&c.g.parent.remove(c.g);mcKind=MC[n]?n:0;mcTrail=[];
+ mcCars=mcKind?MC[mcKind].at.map(([k,d,l],i)=>({g:MC_MAKE[k](i),d,l,fresh:true,h:0})):[];
+ if(mcKind){chase=0;chaser.visible=false;toast(MC[mcKind].n+' اتحرك. من غير مخالفات 👑',4)}}
+const turnTo=(a,b,k)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*k;
+function mcFrame(){requestAnimationFrame(mcFrame);if(!mcKind)return;
+ const city=mode==='town'&&town,on=(city&&!indoor)||(mode==='road'&&trip),now=performance.now(),flash=(now/160|0)%2;
+ let px=0,pz=0,ph=0;if(city){px=town.x;pz=town.z;ph=town.h}
+ if(city){const last=mcTrail[0];if(!last||Math.hypot(px-last[0],pz-last[1])>.6){if(last&&Math.hypot(px-last[0],pz-last[1])>25)mcTrail=[];mcTrail.unshift([px,pz]);if(mcTrail.length>90)mcTrail.pop()}mcH=turnTo(mcH,ph,.07)}else mcTrail=[];
+ for(const c of mcCars){if(c.g.parent!==cur){cur.add(c.g);c.fresh=true}c.g.visible=!!on;if(!on){c.fresh=true;continue}
+  let x,z,h;
+  if(city){
+   if(c.d>0){h=mcH;x=px-Math.sin(h)*c.d;z=pz-Math.cos(h)*c.d}
+   else{/* followers drive the path you drove */
+    let left=-c.d,a=[px,pz],found=null;for(const b of mcTrail){const s=Math.hypot(b[0]-a[0],b[1]-a[1]);if(s>=left&&s>0){const t=left/s;found=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];h=Math.atan2(b[0]-a[0],b[1]-a[1]);break}left-=s;a=b}
+    if(!found){h=ph;found=[a[0]+Math.sin(ph)*left,a[1]+Math.cos(ph)*left]}[x,z]=found}
+   x+=Math.cos(h)*c.l;z-=Math.sin(h)*c.l;
+   /* keep every escort on the asphalt */
+   const ex=x-snap(x),ez=z-snap(z),lim=c.g.userData.lamps&&c.g.children.length>20?7.8:7.2;if(Math.abs(ex)<=Math.abs(ez))x=snap(x)+Math.max(-lim,Math.min(lim,ex));else z=snap(z)+Math.max(-lim,Math.min(lim,ez))}
+  else{z=-c.d;x=Math.max(-.8,Math.min(9.6,X+c.l))+rx(z);h=Math.atan2(rx(z+3)-rx(z-3),6)}
+  const q=c.g.position,k=c.fresh?1:.3;q.set(q.x+(x-q.x)*k,0,q.z+(z-q.z)*k);c.h=c.fresh?h:turnTo(c.h,h,.2);c.g.rotation.y=c.h;c.fresh=false;
+  (c.g.userData.lamps||[]).forEach((l,i)=>l.visible=i===flash)}}
+requestAnimationFrame(mcFrame);
 
 /* ====== login, online play, admin ====== */
 {
@@ -1367,6 +1405,8 @@ $('app').insertAdjacentHTML('beforeend',`
  <div class="row" style="justify-content:space-between"><h2>قائمة الأدمن</h2><button id="admClose">ارجع العب</button></div>
  <div class="row"><input id="ann" maxlength="80" placeholder="رسالة لكل السيرفر"><button id="annBtn">ابعت</button></div>
  <div class="row"><button id="allNight">🌙 ليل للكل</button><button id="allDay">☀️ نهار للكل</button><button id="selfMoney">💰 +100,000 ليا</button></div>
+ <h2>👑 الموكب</h2><div class="row" id="mcRow"></div>
+ <div class="mut">وإنت أدمن مفيش عليك مخالفات مرور.</div>
  <h2>اللعيبة</h2><div id="plist" class="wrap"></div>
  <h2>المحظورين</h2><div id="blist" class="wrap"></div>
 </div></div>`);
@@ -1412,18 +1452,18 @@ async function enter(user,name){const uid=user.uid;
  db.ref('cmd/'+uid).on('child_added',s=>{const c=s.val();s.ref.remove();if(c)run(c)});
  let first=true;db.ref('server/ann').on('value',s=>{const a=s.val();if(a&&(!first||Date.now()-a.t<60000))toast('📢 '+String(a.text).slice(0,80),7);first=false});
  db.ref('server/night').on('value',s=>{if(typeof s.val()==='boolean')setNight(s.val())});
- if(isAdmin){$('admBtn').hidden=false;db.ref('bans').on('value',s=>paintBans(s.val()||{}))}
+ vip=isAdmin;if(isAdmin){paintMc();$('admBtn').hidden=false;db.ref('bans').on('value',s=>paintBans(s.val()||{}))}
  $('login').hidden=true;
  if(isAdmin){$('adm').hidden=false;paintAdmin()}else toast('أهلًا يا '+name+'! إنت أونلاين 🌍',4)}
 
-function out(text){db.ref('players/'+me_.uid).remove().catch(()=>{});me_=null;paused=true;firebase.auth().signOut().finally(()=>{$('adm').hidden=true;$('admBtn').hidden=true;$('login').hidden=false;$('gbtn').disabled=$('offbtn').disabled=true;say(text)})}
+function out(text){vip=false;setMotorcade(0);db.ref('players/'+me_.uid).remove().catch(()=>{});me_=null;paused=true;firebase.auth().signOut().finally(()=>{$('adm').hidden=true;$('admBtn').hidden=true;$('login').hidden=false;$('gbtn').disabled=$('offbtn').disabled=true;say(text)})}
 function goTown(city,x,z){if(mode!=='town'||town.city!==city){trip=null;leaveTown();enterTown(city,null)}else if(town.foot)onFoot(false);for(const i of['mapS','menu','cop'])$(i).hidden=true;paused=false;v=0;town.x=x;town.z=z}
 function run(c){if(c.t==='kick')out('الأدمن طلّعك من السيرفر');
  else if(c.t==='money'&&Number.isFinite(c.a)){save.money=Math.max(0,save.money+c.a);lastNote='من الأدمن';persist();showMoney();toast((c.a>0?'الأدمن ادّاك ':'الأدمن خصم منك ')+Math.abs(c.a)+' ج',5)}
  else if(c.t==='tp'&&C[c.city]){goTown(c.city,+c.x||0,+c.z||0);toast('الأدمن نقلك عنده 👑',4)}}
 
 /* what the others see of me */
-function state(){const p={name:me_.name,car:save.car,col:String(colorOf()),m:''};
+function state(){const p={name:me_.name,car:save.car,col:String(colorOf()),mc:mcKind,m:''};
  if(mode==='town'&&town){const f=town.foot;Object.assign(p,{m:'town',city:town.city,x:+town.x.toFixed(1),z:+town.z.toFixed(1),h:+town.h.toFixed(2)})}
  else if(trip&&!trip.arrived&&trip.legs[trip.leg]){let a=0;for(let i=0;i<trip.leg;i++)a+=trip.legs[i].km;const g=trip.legs[trip.leg];Object.assign(p,{m:'road',from:g.from,to:g.to,km:+(trip.done-a).toFixed(3),x:+X.toFixed(1)})}
  return p}
@@ -1437,9 +1477,9 @@ function drop(id){const o=meshes[id];if(o.g.parent)o.g.parent.remove(o.g);delete
 function drawOthers(){requestAnimationFrame(drawOthers);
  for(const id in meshes)if(!others[id]||!me_)drop(id);
  if(!me_)return;const mine=state();
- for(const id in others){const p=others[id],key_=p.car+p.col+p.name;let o=meshes[id];
+ for(const id in others){const p=others[id],key_=p.car+p.col+p.name+(p.mc||0);let o=meshes[id];
   if(o&&o.key!==key_){drop(id);o=null}
-  if(!o){const g=new THREE.Group(),c=makeCar(CARS[p.car]||CARS[0],/^#[0-9a-f]{6}$/i.test(p.col)?p.col:'#ffffff'),n=tag(String(p.name).slice(0,16),'#0f6b45');n.position.y=3.6;n.scale.multiplyScalar(2);g.add(c,n);o=meshes[id]={g,key:key_,fresh:true}}
+  if(!o){const g=new THREE.Group(),c=makeCar(CARS[p.car]||CARS[0],/^#[0-9a-f]{6}$/i.test(p.col)?p.col:'#ffffff'),n=tag(String(p.name).slice(0,16),'#0f6b45');n.position.y=3.6;n.scale.multiplyScalar(2);g.add(c,n);if(MC[p.mc])MC[p.mc].at.forEach(([k,d,l],i)=>{const e=MC_MAKE[k](i);e.position.set(l,0,-d);g.add(e)});o=meshes[id]={g,key:key_,fresh:true}}
   let x,z,h=0,vis=false;
   if(mine.m==='town'&&p.m==='town'&&p.city===mine.city){x=+p.x;z=+p.z;h=+p.h;vis=true}
   else if(mine.m==='road'&&p.m==='road'&&p.from===mine.from&&p.to===mine.to){z=-(p.km-mine.km)*1000/trip.pace;x=+p.x+rx(z);vis=z<30&&z>-450}
@@ -1449,6 +1489,7 @@ function drawOthers(){requestAnimationFrame(drawOthers);
 drawOthers();
 
 /* ---------- admin panel ---------- */
+function paintMc(){$('mcRow').replaceChildren(...[1,2,3,0].map(n=>btn((n&&mcKind===n?'✅ ':'')+(n?MC[n].n:'⛔ من غير موكب'),()=>{setMotorcade(n);paintMc();if(n)$('adm').hidden=true})))}
 const send=(uid,c)=>db.ref('cmd/'+uid).push(c).catch(()=>toast('الأمر ما اتبعتش',3));
 const where=p=>p.m==='town'&&C[p.city]?'في '+C[p.city][0]:p.m==='road'&&C[p.from]&&C[p.to]?'على طريق '+C[p.from][0]+' ← '+C[p.to][0]:'في القائمة';
 let painted='';
