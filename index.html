@@ -705,6 +705,14 @@ function walk(dt,now){const T=town;let jx=stick.x||((key.R?1:0)-(key.L?1:0)),jy=
 function suspect(dt,now){thief.visible=needArrest();if(!thief.visible)return;const t=job.pt;if(job.who!==t){job.who=t;thief.position.set(t.x,0,t.z+HW+1)}
  const T=town,dx=thief.position.x-(T.foot?T.fx:T.x),dz=thief.position.z-(T.foot?T.fz:T.z),d=Math.hypot(dx,dz),run=T.foot&&d<14&&d>1&&Math.abs(thief.position.x-t.x)<22;
  if(run){const q=Math.sign(dx)||1;thief.position.x+=q*3.2*dt;thief.rotation.y=-q*Math.PI/2}stride(thief,now/1000,run)}
+/* cars collide by their real footprint, not by a circle around them */
+function halfOf(g){let h=g.userData.half;if(!h){const at=g.position.clone(),rot=g.rotation.clone(),all=new THREE.Box3(),one=new THREE.Box3();g.position.set(0,0,0);g.rotation.set(0,0,0);g.updateMatrixWorld(true);
+  g.traverse(o=>{if(!o.isMesh||o.material.transparent)return;o.geometry.boundingBox||o.geometry.computeBoundingBox();all.union(one.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld))});
+  g.position.copy(at);g.rotation.copy(rot);g.updateMatrixWorld(true);h=g.userData.half=[(all.max.x-all.min.x)/2-.1,(all.max.z-all.min.z)/2-.05]}return h}
+/* two rectangles [x,z,heading,halfWidth,halfLength] overlap unless one of their four sides separates them */
+function overlap(a,b){const dx=b[0]-a[0],dz=b[1]-a[1];for(const h of[a[2],b[2]])for(const[u,w]of[[Math.cos(h),-Math.sin(h)],[Math.sin(h),Math.cos(h)]]){
+  const reach=c=>c[3]*Math.abs(Math.cos(c[2])*u-Math.sin(c[2])*w)+c[4]*Math.abs(Math.sin(c[2])*u+Math.cos(c[2])*w);if(Math.abs(dx*u+dz*w)>reach(a)+reach(b))return false}return true}
+const touches=(x,z,h,g,x2,z2,h2)=>overlap([x,z,h,...halfOf(me)],[x2,z2,h2,...halfOf(g)]);
 /* axis 0 = driving along x, 1 = driving along z */
 const sig=ax=>{const t=(performance.now()/1000+(ax?10:0))%20;return t<8?2:t<10?1:0};
 const gate=new THREE.Group();{const m=new THREE.Mesh(new THREE.PlaneGeometry(14,4),new THREE.MeshBasicMaterial({map:label('الطريق السريع ⬇',512,150),side:THREE.DoubleSide}));m.position.y=8;gate.add(m);box(.3,8,.3,0x777777,-7,4,0,gate);box(.3,8,.3,0x777777,7,4,0,gate);
@@ -769,30 +777,31 @@ function steering(dt,speed){const want=(key.R?1:0)-(key.L?1:0);steerA+=(want-ste
 function lean(dt,lat){rollA+=(Math.max(-.045,Math.min(.045,lat*.0058))-rollA)*Math.min(1,dt*5);me.rotation.order='YXZ';me.rotation.z=rollA}
 function townFrame(dt,now){const k=CARS[save.car],T=town,steer=(key.R?1:0)-(key.L?1:0);
  if(!paused){
+  const ox=T.x,oz=T.z,oh=T.h;
   if(T.foot){walk(dt,now);T.cool-=dt}else{
   if(key.G){if(v<0)v+=20*dt;else v+=k.acc*dt*.38*Math.max(.1,1-v/75)}else if(key.B){v>0?v-=26*dt:v-=5*dt}else v*=1-dt*.6;
   v=Math.max(-6,Math.min(v,70));if(!key.G&&!key.B&&Math.abs(v)<.3)v=0;
-  const ox=T.x,oz=T.z,wb=k.l*.6,st=steering(dt,v);
+  const wb=k.l*.6,st=steering(dt,v);
   let yaw=v/wb*Math.tan(st*.55/(1+Math.abs(v)/30));const lim=9/Math.max(1,Math.abs(v));yaw=Math.max(-lim,Math.min(lim,yaw));
-  const oh=T.h;T.h-=yaw*dt;lean(dt,yaw*v);
+  T.h-=yaw*dt;lean(dt,yaw*v);
   T.x-=(Math.sin(T.h)-Math.sin(oh))*wb*.5;T.z-=(Math.cos(T.h)-Math.cos(oh))*wb*.5;
   T.x-=Math.sin(T.h)*v*dt;T.z-=Math.cos(T.h)*v*dt;T.cool-=dt;
   const off=(x,z)=>Math.min(Math.abs(x-snap(x)),Math.abs(z-snap(z)))>HW-1&&!canDrive(x,z);
   if(T.city===AL&&T.z<-246){T.z=-246;v=0}
   if(off(T.x,T.z)){if(!off(T.x,oz))T.z=oz;else if(!off(ox,T.z))T.x=ox;else{T.x=ox;T.z=oz}v*=.6}
-  if(lotHit(T.x,T.z)){T.x=ox;T.z=oz;v*=-.2}
+  if(lotHit(T.x,T.z,T.h)&&!lotHit(ox,oz,oh)){T.x=ox;T.z=oz;T.h=oh;v*=-.2}
   /* red light: crossing into a junction box */
   const inJ=(x,z)=>Math.abs(x-snap(x))<HW&&Math.abs(z-snap(z))<HW;
   if(inJ(T.x,T.z)&&!inJ(ox,oz)&&Math.abs(v)>2){const ax=Math.abs(T.x-ox)>Math.abs(T.z-oz)?0:1;if(sig(ax)===0&&!job){save.money-=500;persist();toast('كسرت الإشارة! غرامة 500 جنيه 🚦',4)}}
   }
   parked.forEach((p,i)=>p.g.parent&&(save.gfx==='low'&&i>6?tsc.remove(p.g):0));
-  for(const p of parked){if(!p.g.parent&&save.gfx!=='low')tsc.add(p.g);if(Math.hypot(p.x-T.x,p.z-T.z)>190)park(p,T);else if(!T.foot&&p.g.parent&&p.g.visible&&Math.hypot(p.x-T.x,p.z-T.z)<2.8){T.x=ox;T.z=oz;if(Math.abs(v)>3&&T.cool<=0){T.cool=1.5;save.money-=100;persist();toast('خبطت عربية راكنة! تصليح 100 جنيه',2)}v*=-.2}}
+  for(const p of parked){if(!p.g.parent&&save.gfx!=='low')tsc.add(p.g);if(Math.hypot(p.x-T.x,p.z-T.z)>190)park(p,T);else if(!T.foot&&p.g.parent&&p.g.visible&&touches(T.x,T.z,T.h,p.g,p.x,p.z,p.g.rotation.y)&&!(touches(ox,oz,oh,p.g,p.x,p.z,p.g.rotation.y)&&Math.hypot(p.x-T.x,p.z-T.z)>Math.hypot(p.x-ox,p.z-oz))){T.x=ox;T.z=oz;T.h=oh;if(Math.abs(v)>3&&T.cool<=0){T.cool=1.5;save.money-=100;persist();toast('خبطت عربية راكنة! تصليح 100 جنيه',2)}v*=-.2}}
   walkers(dt,now);suspect(dt,now);
   for(const c of tcars){const old=c.p;c.p+=c.v*c.dir*dt;const stop=snap(c.p+c.dir*13)-c.dir*13;
    if(sig(c.ax)!==2&&(old-stop)*c.dir<=0&&(c.p-stop)*c.dir>0)c.p=old;
    if(tcars.some(u=>u!==c&&u.ax===c.ax&&u.dir===c.dir&&u.line===c.line&&(u.p-old)*c.dir>0&&(u.p-c.p)*c.dir<7))c.p=old;
-   c.pull=(c.pull||0)+((sirenOn&&job&&Math.hypot((c.ax?c.line:c.p)-T.x,(c.ax?c.p:c.line)-T.z)<42?1:0)-(c.pull||0))*Math.min(1,dt*3);const lane=c.line+(c.ax?-c.dir:c.dir)*(4+c.pull*3.2),cx=c.ax?lane:c.p,cz=c.ax?c.p:lane,dist=Math.hypot(cx-T.x,cz-T.z);
-   if(dist<3.4){c.p=old;if(Math.abs(v)>3&&T.cool<=0){v*=-.2;T.cool=1.5;save.money-=100;persist();toast('خبطة! تصليح 100 جنيه',2)}}
+   c.pull=(c.pull||0)+((sirenOn&&job&&Math.hypot((c.ax?c.line:c.p)-T.x,(c.ax?c.p:c.line)-T.z)<42?1:0)-(c.pull||0))*Math.min(1,dt*3);const lane=c.line+(c.ax?-c.dir:c.dir)*(4+c.pull*3.2),cx=c.ax?lane:c.p,cz=c.ax?c.p:lane,cry=c.ax?(c.dir>0?Math.PI:0):-c.dir*Math.PI/2;
+   if(!T.foot&&touches(T.x,T.z,T.h,c.g,cx,cz,cry)){c.p=old;if(!touches(ox,oz,oh,c.g,cx,cz,cry)){T.x=ox;T.z=oz;T.h=oh;if(Math.abs(v)>3&&T.cool<=0){T.cool=1.5;save.money-=100;persist();toast('خبطة! تصليح 100 جنيه',2);v*=-.2}else v=0}}
    if(Math.abs((c.ax?T.z:T.x)-c.p)>260||Math.abs((c.ax?T.x:T.z)-c.line)>260)spawn(c,T);
    c.g.position.set(cx,0,cz);c.g.rotation.y=c.ax?(c.dir>0?Math.PI:0):-c.dir*Math.PI/2}
   if(toastT>0&&(toastT-=dt)<=0)$('toast').hidden=true;
@@ -1137,7 +1146,7 @@ function canDrive(x,z){
  const p=villaAt(x,z);if(p&&owned(town.city,p.k)){const c=blockLocal(p);return Math.abs(x-c.x)<4.8&&z-c.z>3&&z-c.z<34}
  return false}
 const lotCars=[[-20.7,-18],[-7.7,-18],[5.3,4],[18.3,4],[-14,24],[11.8,24],[-27,-26]];
-const lotHit=(x,z)=>town.city===AL&&lotCars.some(([a,b])=>Math.hypot(x-LOT.x-a,z-LOT.z-b)<2.7);
+const lotHit=(x,z,h)=>town.city===AL&&lotCars.some(([a,b],i)=>overlap([x,z,h,...halfOf(me)],[LOT.x+a,LOT.z+b,0,...(i<6?[1,2.35]:[1.5,1.5])]));
 let gateHint=0;
 function canWalk(x,z){const i=Math.floor(x/G),j=Math.floor(z/G),p=PLACES.find(q=>q.i===i&&q.j===j);if(!p)return false;
  const c=blockLocal(p),a=x-c.x,b=z-c.z;
