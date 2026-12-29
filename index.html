@@ -913,7 +913,7 @@ function btn(t,fn,cls){const b=el('button',t,cls);b.onclick=fn;return b}
 function home(){const a=el('div','','apps');a.append(btn('🏦 فلوسي باي',bank),btn('👥 جهات الاتصال',contacts),btn('⚙️ الإعدادات',settings),btn('💼 الشغل',work),btn('🏘️ العقار',estate));screen('الموبايل',a)}
 const back=()=>btn('‹ رجوع',home);
 function copGarage(){screen('اختار عربيتك يا حضرة الظابط',...Object.entries(COP_CARS).map(([k,c])=>btn(c[0]+(save.copCar===k?' ✅':''),()=>{save.copCar=k;persist();$('pclose').click();startJob('police')},'')),btn('رجوع',work))}
-function work(){screen('الشغل',...(job?[el('div','إنت شغال دلوقتي: '+JOBS[job.id].n),btn('سيب الشغل وارجع لعربيتك',()=>{stopJob();work()})]:Object.entries(JOBS).map(([id,j])=>btn(j.n+' · '+j.pay+' ج للمهمة',()=>{if(id==='police')return copGarage();$('pclose').click();startJob(id)},''))),el('div','الشغل بيتعمل جوه المدينة.','mut'),back())}
+function work(){screen('الشغل',...(job?[el('div','إنت شغال دلوقتي: '+JOBS[job.id].n),...(job.id==='police'?[btn('🚓 غيّر عربية الشرطة',copGarage,'')]:[]),btn('سيب الشغل وارجع لعربيتك',()=>{stopJob();work()})]:Object.entries(JOBS).map(([id,j])=>btn(j.n+' · '+j.pay+' ج للمهمة',()=>{if(id==='police')return copGarage();$('pclose').click();startJob(id)},''))),el('div','الشغل بيتعمل جوه المدينة.','mut'),back())}
 function estate(msg){if(mode!=='town'){screen('العقار',el('div','الفلل بتتشاف وتتشترى وإنت جوه المدينة. أول ما توصل، افتح العقار.','mut'),back());return}
  const c=town.city,cards=PLACES.filter(p=>p.price).map(p=>{const d=el('div','');d.style.cssText='border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:4px';
   d.append(el('b',p.n),el('div',p.d,'mut'),el('div',owned(c,p.k)?'✅ ملكك':p.price.toLocaleString('en')+' جنيه'));
