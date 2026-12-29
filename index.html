@@ -1336,14 +1336,36 @@ function report(kind,types){sayH=null;msg(kind==='محضر'?'تمام، المح
 /* ---------- siren for police, ambulance and fire ---------- */
 const sirB=document.createElement('button');sirB.id='bSiren';sirB.hidden=true;sirB.textContent='🚨';sirB.setAttribute('aria-label','السرينة');$('bFoot').parentNode.appendChild(sirB);
 let sirenOn=false,so=null,sg_=null,lamps=null;
+/* one loop of each siren is synthesised sample by sample, so the sweeps are smooth like a real unit */
+const sirenLoops={};
+function sirenBuf(id){if(sirenLoops[id])return sirenLoops[id];
+ const sweep=(t,T,up,lo,hi)=>{const u=(t%T)/T,k=u<up?(1-Math.exp(-4*u/up))/(1-Math.exp(-4)):Math.pow(1-(u-up)/(1-up),1.7);return lo*Math.pow(hi/lo,k)};
+ const len={police:12,doctor:4.4,fire:12}[id],
+  freq={police:t=>t<9?sweep(t,4.5,.38,620,1480):sweep(t-9,.3,.62,700,1550),
+   doctor:t=>{const q=t%1.1,m=Math.min(1,Math.abs(q-.55)/.018,Math.min(q,1.1-q)/.018);return q<.55?760+200*m:760-160*m},
+   fire:t=>sweep(t,6,.42,430,1180)}[id];
+ const r=ac.sampleRate,buf=ac.createBuffer(1,Math.round(len*r),r),d=buf.getChannelData(0);let p=0,h1=0,h2=0;
+ for(let i=0;i<d.length;i++){const t=i/r;p+=freq(t)/r*Math.PI*2;
+  let x=Math.tanh(2.2*(Math.sin(p)+.45*Math.sin(2*p)+.4*Math.sin(3*p)+.18*Math.sin(5*p)))*.7;
+  /* the fire engine adds two blasts of its air horn */
+  if(id==='fire'&&((t>8.6&&t<9.1)||(t>9.45&&t<10.7))){h1=(h1+311/r)%1;h2=(h2+370/r)%1;x=x*.35+(h1+h2-1)*.75}
+  d[i]=x*Math.min(1,i/400,(d.length-i)/400)}
+ return sirenLoops[id]=buf}
+function startSiren(id){if(so)so.stop();
+ if(!sg_){sg_=ac.createGain();sg_.gain.value=0;
+  /* loudspeaker colour, then a short echo off the buildings */
+  const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=380;const pk=ac.createBiquadFilter();pk.type='peaking';pk.frequency.value=1500;pk.gain.value=7;pk.Q.value=.9;const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=4200;
+  const dl=ac.createDelay();dl.delayTime.value=.17;const fb=ac.createGain();fb.gain.value=.28;const wet=ac.createGain();wet.gain.value=.3;
+  sg_.connect(hp);hp.connect(pk);pk.connect(lp);lp.connect(ac.destination);lp.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(ac.destination)}
+ so=ac.createBufferSource();so.buffer=sirenBuf(id);so.loop=true;so.id=id;so.connect(sg_);so.start()}
 sirB.onclick=()=>{audio();sirenOn=!sirenOn;sirB.setAttribute('aria-pressed',sirenOn)};
 function fitLamps(){const id=job.id,y={police:2.02,doctor:2.6,fire:2.98}[id],z={police:.1,doctor:-1.3,fire:-2.2}[id],cs=id==='fire'?[0xff2a1a,0xffb000]:[0xff2a1a,0x1f6bff];
  lamps={car:me,m:cs.map((c,i)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(.5,.18,.34),new THREE.MeshBasicMaterial({color:c}));q.position.set(i?.4:-.4,y,z);me.add(q);return q})}}
 setInterval(()=>{const can=mode==='town'&&!!(job||mcKind)&&town&&!town.foot&&!indoor;sirB.hidden=!can;if(!job&&!mcKind){sirenOn=false;sirB.setAttribute('aria-pressed',false)}
  if(job&&(!lamps||lamps.car!==me))fitLamps();const t=performance.now()/1000,on=sirenOn&&can;
  if(job&&lamps){const f=(t*6|0)%2;lamps.m.forEach((q,i)=>q.visible=!on||i===f)}
- if(on&&ac&&!so){so=ac.createOscillator();so.type='sawtooth';sg_=ac.createGain();sg_.gain.value=0;so.connect(sg_);sg_.connect(ac.destination);so.start()}
- if(so){sg_.gain.value=on&&!mute&&!paused?.05:0;if(on){const id=job?job.id:'police';so.frequency.value=id==='doctor'?((t*2|0)%2?960:720):id==='fire'?520+430*Math.abs((t/1.8%2)-1):650+750*((t*2.6)%1)}}},40);
+ if(on&&ac){const id=job?job.id:'police';if(!so||so.id!==id)startSiren(id)}else if(so&&!job&&!mcKind){so.stop();so=null}
+ if(so)sg_.gain.setTargetAtTime(on&&!mute&&!paused?.16:0,ac.currentTime,.04)},40);
 /* ====== motorcade ====== */
 function bike(){const g=new THREE.Group(),W_=mat(0xf2f2f2),D=mat(0x121316);
  for(const z of[-.78,.72]){const w=cyl(.36,.16,0x0d0d0f,0,.36,z,g,16);w.rotation.z=Math.PI/2;const h=cyl(.16,.18,0xb9bec4,0,.36,z,g,10);h.rotation.z=Math.PI/2}
