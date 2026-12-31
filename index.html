@@ -90,7 +90,7 @@ select,input{background:#0c1117;border:1px solid var(--line);border-radius:10px;
 #bSiren[aria-pressed=true]{background:#c62a20;color:#fff}
 </style>
 <script>addEventListener('error',e=>{const d=document.createElement('div');d.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#7a1f1f;color:#fff;padding:8px;border-radius:8px;font:12px monospace;direction:ltr';d.textContent='خطأ: '+e.message+' @'+e.lineno;d.onclick=()=>d.remove();document.body.appendChild(d)})</script>
-<script>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(/^\d+$/.test(t)&&+t>1798683506&&!location.search.includes('v='+t))location.replace(location.pathname+'?v='+t)}).catch(()=>{})</script>
+<script>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(/^\d+$/.test(t)&&+t>1798683644&&!location.search.includes('v='+t))location.replace(location.pathname+'?v='+t)}).catch(()=>{})</script>
 </head>
 <body>
 <div id="app">
@@ -3933,7 +3933,22 @@ function makeDuneSUV(k,color){const g=new THREE.Group(),L=k.l/2,W=k.w/2;
    for(let i=0;i<4;i++){const a=i*Math.PI/2+.4,h=box(.04,.1,.1,black,sx*.11,Math.cos(a)*.15,Math.sin(a)*.15,wg);h.rotation.x=a}
    cyl(.06,.24,0xd5dae0,0,0,0,wg,8).rotation.z=Math.PI/2;(g.userData.wheels=g.userData.wheels||[]).push({w:wg,front:z<0});g.add(wg)}}
  floorAO(carAO,k.w*1.7,k.l*1.45,.035,g);return g}
-function makeCar(k,color){if(k.dune)return makeDuneSUV(k,color);const g=new THREE.Group(),L=k.l/2,W=k.w/2,y=.34,a=L-.86,belt=y+k.h,top=belt+k.roof,R=.39;
+/* the GT coupe: 3D model by Alex.Ka. (sketchfab.com/Alex.Ka.), CC BY-NC 4.0; badges removed, wheels split, shrunk */
+let GTR=null,gtrAsked=false;const gtrWait=new Set();
+function gtrLoad(){if(gtrAsked||!THREE.GLTFLoader)return;gtrAsked=true;
+ const done=gl=>{GTR=gl.scene;const mats=new Map();GTR.traverse(o=>{if(!o.isMesh)return;const s=o.material;let l=mats.get(s);if(!l){const glass=/^windo|glass/i.test(s.name);
+    l=new THREE.MeshPhongMaterial({color:glass?0x1a2430:s.color,map:glass?null:s.map,side:THREE.DoubleSide,transparent:glass||s.transparent,opacity:glass?.45:s.opacity,shininess:glass?220:60,specular:glass?0xbbccdd:0x333333,alphaTest:s.alphaTest});if(l.map)l.map.encoding=THREE.LinearEncoding;l.name=s.name;mats.set(s,l)}o.material=l});
+  for(const g of gtrWait)gtrPut(g);gtrWait.clear();const i=CARS.findIndex(k=>k.glb),b=$('cars').children[i];if(b)b.querySelector('img').src=thumb(CARS[i])};
+ const L=new THREE.GLTFLoader(),fail=()=>{gtrAsked=false};
+ if(window.GTR_DATA)L.parse(Uint8Array.from(atob(window.GTR_DATA),c=>c.charCodeAt(0)).buffer,'',done,fail);else L.load('gtr.glb',done,undefined,fail)}
+function gtrPut(g){const h=g.userData.holder,wheels=g.userData.wheels;for(const c of[...h.children])h.remove(c);wheels.length=0;
+ const paint=new THREE.MeshPhongMaterial({color:g.userData.color,shininess:140,specular:0x888888,envMap:env,combine:THREE.MixOperation,reflectivity:.3,side:THREE.DoubleSide});
+ for(const src of GTR.children){const m=src.clone();m.traverse(o=>{if(o.isMesh&&o.material.name==='paint')o.material=paint});const turn=new THREE.Group();turn.rotation.y=Math.PI;turn.add(m);
+  if(/^wheel/.test(src.name)){const w=new THREE.Group();w.rotation.order='YXZ';w.position.set(-src.position.x,src.position.y,-src.position.z);m.position.set(0,0,0);w.add(turn);h.add(w);wheels.push({w,front:w.position.z<0})}else h.add(turn)}}
+function makeGlbCar(k,color){const g=new THREE.Group(),h=new THREE.Group();g.add(h);g.userData.holder=h;g.userData.color=color;g.userData.wheels=[];
+ if(GTR)gtrPut(g);else{const p=makeCar(Object.assign({},k,{glb:0}),color);h.add(p);g.userData.wheels.push(...p.userData.wheels||[]);gtrWait.add(g);gtrLoad()}
+ floorAO(carAO,k.w*1.7,k.l*1.45,.035,g);return g}
+function makeCar(k,color){if(k.glb)return makeGlbCar(k,color);if(k.dune)return makeDuneSUV(k,color);const g=new THREE.Group(),L=k.l/2,W=k.w/2,y=.34,a=L-.86,belt=y+k.h,top=belt+k.roof,R=.39;
  const paint=new THREE.MeshPhongMaterial({color,shininess:140,specular:0x888888,envMap:env,combine:THREE.MixOperation,reflectivity:.3,side:THREE.DoubleSide}),
   glass=new THREE.MeshPhongMaterial({color:0x10171f,shininess:220,specular:0xbbccdd,envMap:env,combine:THREE.MixOperation,reflectivity:.5,side:THREE.DoubleSide}),
   chrome=new THREE.MeshPhongMaterial({color:0xd5dae0,shininess:160,specular:0xffffff,envMap:env,combine:THREE.MixOperation,reflectivity:.6}),
@@ -4200,6 +4215,7 @@ let cur=sc;
 const colorOf=()=>(save.cols||{})[save.car]||CARS[save.car].col;
 CARS.push({n:'الكثبان',d:'دفع رباعي صحراوي',col:'#d2741f',top:200,acc:30,l:4.9,w:2.04,h:.95,roof:.72,f:-.7,r:2,int:0x7a5636,dune:1});
 if(!save.dune){save.dune=1;save.car=CARS.length-1;persist()}
+CARS.push({n:'الصقر GT',d:'كوبيه سباق سريعة',col:'#15171a',top:260,acc:36,l:4.65,w:2.03,h:.66,roof:.52,f:-.55,r:1.2,int:0x2a2c30,glb:1});
 function setCar(){me&&me.parent&&me.parent.remove(me);cabin&&cabin.parent&&cabin.parent.remove(cabin);cabin&&cabin.traverse(o=>{if(o.geometry&&!o.geometry.userData.shared)o.geometry.dispose()});const k=CARS[save.car];me=makeCar(k,colorOf());cabin=makeCabin(k);cur.add(me,cabin)}
 /* drag to look around */
 let ly=0,lp=0,drag=null;
@@ -5590,7 +5606,7 @@ function newsApp(){const box=el('div','');box.style.cssText='display:flex;flex-d
  if(warState.on)card('🔴 عاجل: '+foeName()+' أعلنت الحرب على مصر','القوات المسلحة المصرية في حالة استعداد، والقيادة بتطلب من كل واحد يقدر يشارك.',warState.t,'',btn('⚔️ روح الحرب',()=>{$('pclose').click();goWar()},'go'));
  for(const n of newsItems())card(n.title,n.body,n.t,n.img);
  const day=Math.floor(Date.now()/864e5);for(let i=0;i<4;i++){const[a,b]=DAILY[(day+i)%DAILY.length];card(a,b)}
- box.append(el('div','كل الأخبار دي خيالية من عالم اللعبة. موديل MiG-23: Tim Samedov (CC BY 4.0).','mut'));screen('📰 آخر الأخبار',box,back())}
+ box.append(el('div','كل الأخبار دي خيالية من عالم اللعبة. موديل MiG-23: Tim Samedov (CC BY 4.0). موديل الصقر GT: Alex.Ka. (CC BY-NC 4.0).','mut'));screen('📰 آخر الأخبار',box,back())}
 /* a war declared or stopped by the commander */
 function onWar(w){if(!w||typeof w.on!=='boolean')return;const was=warState,fresh=Date.now()-(w.t||0)<120000;warState={on:w.on,enemy:Math.max(0,Math.min(FOES.length-1,w.enemy|0)),t:+w.t||0};
  if(warState.t===was.t)return;
