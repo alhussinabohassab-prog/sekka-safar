@@ -11,3 +11,9 @@ Changes: badges and logos removed, wheels split out, paint made recolourable, te
 "TANK T-55A" by Alex.Ka. (https://sketchfab.com/Alex.Ka.), CC BY-NC-ND 4.0 (http://creativecommons.org/licenses/by-nc-nd/4.0/).
 Source: https://sketchfab.com/3d-models/tank-t-55a-b3b39c71e9fa40348b9e7ea3e624ddb1
 Used unaltered; texture resolution reduced for download size. Non-commercial use only.
+
+"toyota_corolla_mk7_dx" by Jean-llace cars (https://sketchfab.com/JeanWallace10), CC BY 4.0.
+Source: https://sketchfab.com/3d-models/toyota-corolla-mk7-dx-55c10f0a64ab4f20af48d5ffd12160c1
+"Toyota Fortuner" by jsa201077 (https://sketchfab.com/unityjsa7), CC BY 4.0.
+Source: https://sketchfab.com/3d-models/toyota-fortuner-8e74de890a2042178482f2c0ba920505
+Changes to both: logos removed, wheels split, paint made recolourable, textures and geometry reduced.
