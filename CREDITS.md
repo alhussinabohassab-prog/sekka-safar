@@ -7,3 +7,7 @@ Changes: textures resized, insignia replaced, some cockpit parts removed, meshes
 "BMW M3 GTR E46 Street" model by Alex.Ka. (https://sketchfab.com/Alex.Ka.), CC BY-NC 4.0 (non-commercial use only).
 Source: https://sketchfab.com/3d-models/bmw-m3-gtr-e46-street-acschnitzer-blackedition-7f060f9d44b74c34a5184399a6cfc6d7
 Changes: badges and logos removed, wheels split out, paint made recolourable, textures and geometry reduced.
+
+"TANK T-55A" by Alex.Ka. (https://sketchfab.com/Alex.Ka.), CC BY-NC-ND 4.0 (http://creativecommons.org/licenses/by-nc-nd/4.0/).
+Source: https://sketchfab.com/3d-models/tank-t-55a-b3b39c71e9fa40348b9e7ea3e624ddb1
+Used unaltered; texture resolution reduced for download size. Non-commercial use only.
