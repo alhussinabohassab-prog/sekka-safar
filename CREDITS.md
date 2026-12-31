@@ -17,3 +17,6 @@ Source: https://sketchfab.com/3d-models/toyota-corolla-mk7-dx-55c10f0a64ab4f20af
 "Toyota Fortuner" by jsa201077 (https://sketchfab.com/unityjsa7), CC BY 4.0.
 Source: https://sketchfab.com/3d-models/toyota-fortuner-8e74de890a2042178482f2c0ba920505
 Changes to both: logos removed, wheels split, paint made recolourable, textures and geometry reduced.
+
+This work is based on "Toyota Land Cruiser 2016 شاص 76" (https://sketchfab.com/3d-models/toyota-land-cruiser-2016-76-194b33a136f947b8aec574936aa8681e) by DR1KING100K (https://sketchfab.com/DR1KING100K) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/).
+Changes: badges and lettering removed, wheels split, paint made recolourable, geometry reduced.

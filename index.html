@@ -90,7 +90,7 @@ select,input{background:#0c1117;border:1px solid var(--line);border-radius:10px;
 #bSiren[aria-pressed=true]{background:#c62a20;color:#fff}
 </style>
 <script>addEventListener('error',e=>{const d=document.createElement('div');d.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#7a1f1f;color:#fff;padding:8px;border-radius:8px;font:12px monospace;direction:ltr';d.textContent='خطأ: '+e.message+' @'+e.lineno;d.onclick=()=>d.remove();document.body.appendChild(d)})</script>
-<script>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(/^\d+$/.test(t)&&+t>1798720363&&!location.search.includes('v='+t))location.replace(location.pathname+'?v='+t)}).catch(()=>{})</script>
+<script>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(/^\d+$/.test(t)&&+t>1798761236&&!location.search.includes('v='+t))location.replace(location.pathname+'?v='+t)}).catch(()=>{})</script>
 </head>
 <body>
 <div id="app">
@@ -4218,6 +4218,7 @@ if(!save.dune){save.dune=1;save.car=CARS.length-1;persist()}
 CARS.push({n:'الصقر GT',d:'كوبيه سباق سريعة',col:'#15171a',top:260,acc:36,l:4.65,w:2.03,h:.66,roof:.52,f:-.55,r:1.2,int:0x2a2c30,glb:'gtr'});
 CARS.push({n:'الكرنك',d:'سيدان اقتصادية',col:'#8e1620',top:185,acc:25,l:4.45,w:1.85,h:.68,roof:.55,f:-.55,r:1.2,int:0x6a6f78,glb:'sedan'});
 CARS.push({n:'النسر',d:'دفع رباعي عائلي',col:'#f1f2f0',top:195,acc:28,l:4.8,w:2.0,h:.95,roof:.74,f:-.7,r:2.2,int:0x3a2f28,suv:1,glb:'suv'});
+CARS.push({n:'الشاص',d:'بيك أب جبلي',col:'#f1f2f0',top:180,acc:24,l:4.95,w:1.85,h:1,roof:.75,f:-.6,r:.4,int:0x8a7560,suv:1,glb:'pickup'});
 function setCar(){me&&me.parent&&me.parent.remove(me);cabin&&cabin.parent&&cabin.parent.remove(cabin);cabin&&cabin.traverse(o=>{if(o.geometry&&!o.geometry.userData.shared)o.geometry.dispose()});const k=CARS[save.car];me=makeCar(k,colorOf());cabin=makeCabin(k);cur.add(me,cabin)}
 /* drag to look around */
 let ly=0,lp=0,drag=null;
@@ -5621,7 +5622,7 @@ function newsApp(){const box=el('div','');box.style.cssText='display:flex;flex-d
  if(warState.on)card('🔴 عاجل: '+foeName()+' أعلنت الحرب على مصر','القوات المسلحة المصرية في حالة استعداد، والقيادة بتطلب من كل واحد يقدر يشارك.',warState.t,'',btn('⚔️ روح الحرب',()=>{$('pclose').click();goWar()},'go'));
  for(const n of newsItems())card(n.title,n.body,n.t,n.img);
  const day=Math.floor(Date.now()/864e5);for(let i=0;i<4;i++){const[a,b]=DAILY[(day+i)%DAILY.length];card(a,b)}
- box.append(el('div','كل الأخبار دي خيالية من عالم اللعبة. موديل MiG-23: Tim Samedov (CC BY 4.0). موديل الصقر GT: Alex.Ka. (CC BY-NC 4.0). موديل الكرنك: Jean-llace cars، والنسر: jsa201077 (CC BY 4.0). موديل الدبابة T-55A: Alex.Ka. (CC BY-NC-ND 4.0).','mut'));screen('📰 آخر الأخبار',box,back())}
+ box.append(el('div','كل الأخبار دي خيالية من عالم اللعبة. موديل MiG-23: Tim Samedov (CC BY 4.0). موديل الصقر GT: Alex.Ka. (CC BY-NC 4.0). موديل الكرنك: Jean-llace cars، والنسر: jsa201077 (CC BY 4.0). موديل الشاص: DR1KING100K (CC BY 4.0). موديل الدبابة T-55A: Alex.Ka. (CC BY-NC-ND 4.0).','mut'));screen('📰 آخر الأخبار',box,back())}
 /* a war declared or stopped by the commander */
 function onWar(w){if(!w||typeof w.on!=='boolean')return;const was=warState,fresh=Date.now()-(w.t||0)<120000;warState={on:w.on,enemy:Math.max(0,Math.min(FOES.length-1,w.enemy|0)),t:+w.t||0};
  if(warState.t===was.t)return;
