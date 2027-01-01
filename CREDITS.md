@@ -20,3 +20,13 @@ Changes to both: logos removed, wheels split, paint made recolourable, textures 
 
 This work is based on "Toyota Land Cruiser 2016 شاص 76" (https://sketchfab.com/3d-models/toyota-land-cruiser-2016-76-194b33a136f947b8aec574936aa8681e) by DR1KING100K (https://sketchfab.com/DR1KING100K) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/).
 Changes: badges and lettering removed, wheels split, paint made recolourable, geometry reduced.
+
+"2024 Mercedes-Benz A 200 L" by Ddiaz Design (https://sketchfab.com/ddiaz-design), CC BY-NC-SA 4.0 (http://creativecommons.org/licenses/by-nc-sa/4.0/).
+Source: https://sketchfab.com/3d-models/2024-mercedes-benz-a-200-l-705ac0ad6b734e2cb9a71af422397209
+Changes: badges removed, wheels split, paint made recolourable, geometry and textures reduced. The modified hatch.glb is shared under the same licence. Non-commercial use only.
+
+"2022 Toyota Hilux" by BHP3D (https://sketchfab.com/BHP3D), CC BY 4.0.
+Source: https://sketchfab.com/3d-models/2022-toyota-hilux-82bd37c5065040098fb0b86e07fcb959
+"Lancer EX" by Tanvir.Ahmed (https://sketchfab.com/Tanvir.Ahmed), CC BY 4.0.
+Source: https://sketchfab.com/3d-models/lancer-ex-1e3d977c6a5e4e92b21ad58d74f8db0d
+Changes to both: badges and lettering removed, wheels split, paint made recolourable, geometry reduced.
