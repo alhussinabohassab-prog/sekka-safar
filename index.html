@@ -95,7 +95,7 @@ select,input{background:#0c1117;border:1px solid var(--line);border-radius:10px;
 #bSiren[aria-pressed=true]{background:#c62a20;color:#fff}
 </style>
 <script>addEventListener('error',e=>{const d=document.createElement('div');d.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#7a1f1f;color:#fff;padding:8px;border-radius:8px;font:12px monospace;direction:ltr';d.textContent='خطأ: '+e.message+' @'+e.lineno;d.onclick=()=>d.remove();document.body.appendChild(d)})</script>
-<script>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(/^\d+$/.test(t)&&+t>1798844525&&!location.search.includes('v='+t))location.replace(location.pathname+'?v='+t)}).catch(()=>{})</script>
+<script>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(/^\d+$/.test(t)&&+t>1798845935&&!location.search.includes('v='+t))location.replace(location.pathname+'?v='+t)}).catch(()=>{})</script>
 </head>
 <body>
 <div id="app">
@@ -4246,15 +4246,33 @@ $('gl').addEventListener('dblclick',()=>{ly=lp=0});
 /* cars whose own interior looks good are driven from inside the model: [eye below the roof, eye z] */
 const EYE={gtr:[.28,.25],suv:[.34,.05],pickup:[.4,.05],hilux:[.3,-.05]};
 const eyeY={};
+/* the models come with the steering wheel welded to the cabin: cut it out once so it can turn.
+   [centre, radius, up direction of the rim] in model space */
+const STEER={gtr:[[-.437,.79,-.355],.19,[0,.97,-.24]],suv:[[-.42,1.045,-.522],.143,[0,.93,-.37]],pickup:[[-.37,1.296,-.55],.165,[0,.85,-.52]],hilux:[[.376,1.215,-.72],.19,[0,.9,-.43]]};
+const steerCache={};
+function steerSplit(h,k){const[c0,R,u0]=STEER[k],c=new THREE.Vector3(...c0),up=new THREE.Vector3(...u0).normalize(),n=new THREE.Vector3(1,0,0).cross(up),
+  pivot=new THREE.Group(),spin=new THREE.Group(),list=[],v=new THREE.Vector3(),M=new THREE.Matrix4(),inv=new THREE.Matrix4();
+ pivot.position.copy(c);pivot.add(spin);pivot.userData.n=n;h.updateMatrixWorld(true);inv.copy(h.matrixWorld).invert();h.traverse(o=>{if(o.isMesh)list.push(o)});
+ for(const o of list){M.multiplyMatrices(inv,o.matrixWorld);const id=o.geometry.uuid+M.elements.map(x=>x.toFixed(3));let cut=steerCache[id];
+  if(cut===undefined){const g=o.geometry,a=g.attributes.position,inside=new Uint8Array(a.count);
+   for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i).applyMatrix4(M).sub(c);const w=v.dot(n),y=v.dot(up);inside[i]=Math.hypot(v.x,y)<R*1.17&&w>-.065&&w<.085?1:0}
+   const ix=g.index?g.index.array:null,num=ix?ix.length:a.count,wheelI=[],restI=[];
+   for(let i=0;i<num;i+=3){const t=ix?[ix[i],ix[i+1],ix[i+2]]:[i,i+1,i+2];(inside[t[0]]&&inside[t[1]]&&inside[t[2]]?wheelI:restI).push(...t)}
+   const part=list=>{const q=new THREE.BufferGeometry();for(const name in g.attributes)q.setAttribute(name,g.attributes[name]);q.setIndex(list);return q};
+   cut=steerCache[id]=wheelI.length?[part(wheelI),part(restI)]:null}
+  if(!cut)continue;const m=new THREE.Mesh(cut[0],o.material);m.userData.out=o.userData.out;m.matrixAutoUpdate=false;m.matrix.makeTranslation(-c.x,-c.y,-c.z).multiply(M);spin.add(m);o.geometry=cut[1]}
+ h.add(pivot);return pivot}
 function cabMats(h,on){h.traverse(o=>{if(!o.isMesh||o.material.name==='paint'&&!o.userData.out)return;if(!o.userData.out)o.userData.out=o.material;
  if(on&&!o.userData.in){const s=o.userData.out,m=o.userData.in=s.clone();if(s.transparent)m.opacity=Math.min(s.opacity,.1);else if(m.emissive){if(m.map){m.emissiveMap=m.map;m.emissive.setRGB(.25,.25,.25)}else{if(m.color.r+m.color.g+m.color.b<.5){m.color.setRGB(.15,.14,.14);m.shininess=8;m.specular.setRGB(.05,.05,.05)}m.emissive.setRGB(.035,.035,.035)}}}
  o.material=on?o.userData.in:o.userData.out})}
 /* returns the eye position when the player's car has its own cabin, and switches the car into inside mode */
 function ownCab(){const u=me.userData,k=u.key,on=!!(inside&&EYE[k]&&GLB[k]&&u.holder),h=u.holder;
+ if(on&&eyeY[k]===undefined){const b=new THREE.Box3();h.scale.x=1;h.updateMatrixWorld(true);b.setFromObject(h);eyeY[k]=b.max.y-me.position.y-EYE[k][0]}
+ if(on){if(!u.steer||u.steer.parent!==h){h.scale.x=1;u.steer=steerSplit(h,k);h.userData.on=undefined}
+  u.steer.children[0].quaternion.setFromAxisAngle(u.steer.userData.n,wheel?wheel.rotation.z*(k==='hilux'?-1:1):0)}
  if(h&&(h.userData.on!==on||h.userData.first!==h.children[0])){h.userData.on=on;h.userData.first=h.children[0];h.scale.x=on&&k==='hilux'?-1:1;cabMats(h,on)}
  const near=on?.05:cam.userData.near||(cam.userData.near=cam.near);if(cam.near!==near){cam.near=near;cam.updateProjectionMatrix()}
  if(!on)return null;
- if(eyeY[k]===undefined){const y=me.position.y;h.updateMatrixWorld(true);eyeY[k]=new THREE.Box3().setFromObject(h).max.y-y-EYE[k][0]-(k==='pickup'?.0:0)}
  return[-.36,eyeY[k],EYE[k][1]]}
 function view(x,z,h){cam.rotation.order='YXZ';cam.userData.near=cam.userData.near||cam.near;
  const sp=paused?0:Math.min(Math.abs(v),110),fov=(cam.aspect<1?78:62)+Math.max(0,sp-15)*.27+(inside?8:0);if(Math.abs(cam.fov-fov)>.05){cam.fov+=(fov-cam.fov)*.08;cam.updateProjectionMatrix()}
