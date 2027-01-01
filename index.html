@@ -94,7 +94,7 @@ select,input{background:#0c1117;border:1px solid var(--line);border-radius:10px;
 #bSiren[aria-pressed=true]{background:#c62a20;color:#fff}
 </style>
 <script>addEventListener('error',e=>{const d=document.createElement('div');d.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#7a1f1f;color:#fff;padding:8px;border-radius:8px;font:12px monospace;direction:ltr';d.textContent='خطأ: '+e.message+' @'+e.lineno;d.onclick=()=>d.remove();document.body.appendChild(d)})</script>
-<script>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(/^\d+$/.test(t)&&+t>1798780107&&!location.search.includes('v='+t))location.replace(location.pathname+'?v='+t)}).catch(()=>{})</script>
+<script>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(/^\d+$/.test(t)&&+t>1798780924&&!location.search.includes('v='+t))location.replace(location.pathname+'?v='+t)}).catch(()=>{})</script>
 </head>
 <body>
 <div id="app">
@@ -3944,7 +3944,10 @@ function glbLoad(key){if(glbAsked[key]||!THREE.GLTFLoader)return;glbAsked[key]=t
     l=new THREE.MeshPhongMaterial({color:glass?0x1a2430:s.color,map:glass?null:s.map,side:THREE.DoubleSide,transparent:glass||s.transparent,opacity:glass?.45:s.opacity,shininess:glass?220:60,specular:glass?0xbbccdd:0x333333,alphaTest:s.alphaTest});if(l.map)l.map.encoding=THREE.LinearEncoding;l.name=s.name;mats.set(s,l)}o.material=l});
   GLB[key]=root;for(const g of glbWait[key]||[])glbPut(g);delete glbWait[key];const i=CARS.findIndex(k=>k.glb===key),b=$('cars').children[i];if(b)b.querySelector('img').src=thumb(CARS[i])};
  const L=new THREE.GLTFLoader(),fail=()=>{glbAsked[key]=false},data=(window.CAR_DATA||{})[key];
- if(data)L.parse(Uint8Array.from(atob(data),c=>c.charCodeAt(0)).buffer,'',done,fail);else L.load(key+'.glb',done,undefined,fail)}
+ if(data)L.parse(Uint8Array.from(atob(data),c=>c.charCodeAt(0)).buffer,'',done,fail);
+ else if(key==='sportage')fetch('m13.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>L.parse(unpack(a),'',done,fail)).catch(fail);
+ else L.load(key+'.glb',done,undefined,fail)}
+function unpack(a){const u=new Uint8Array(a);let k=0x5ecca;for(let i=0;i<u.length;i++){k=(k*75+74)%65537;u[i]^=k&255}return u.buffer}
 function glbPut(g){const h=g.userData.holder,wheels=g.userData.wheels;for(const c of[...h.children])h.remove(c);wheels.length=0;
  const paint=new THREE.MeshPhongMaterial({color:g.userData.color,shininess:140,specular:0x888888,envMap:env,combine:THREE.MixOperation,reflectivity:.3,side:THREE.DoubleSide});
  for(const src of GLB[g.userData.key].children){const m=src.clone();m.traverse(o=>{if(o.isMesh&&o.material.name==='paint')o.material=paint});const turn=new THREE.Group();turn.rotation.y=Math.PI;turn.add(m);
@@ -4227,6 +4230,7 @@ CARS.push({n:'الباشا',d:'هاتشباك سيدان فخمة',col:'#c9ccd1'
 CARS.push({n:'الجمل',d:'دبل كابينة شغل وسفر',col:'#8a8f96',top:190,acc:26,l:5.33,w:2.05,h:1,roof:.75,f:-.6,r:.4,int:0x2a2c30,suv:1,glb:'hilux'});
 CARS.push({n:'العفريت',d:'سيدان رياضية',col:'#0d2f7a',top:240,acc:34,l:4.57,w:2.05,h:.68,roof:.54,f:-.55,r:1.2,int:0x222428,glb:'lancer'});
 CARS.push({n:'الفهد',d:'كروس أوفر هجين',col:'#c9ccd1',top:205,acc:28,l:4.64,w:2.05,h:.85,roof:.66,f:-.65,r:1.8,int:0x2a2c30,suv:1,glb:'tucson'});
+CARS.push({n:'الغزال',d:'كروس أوفر عصري',col:'#f1f2f0',top:200,acc:27,l:4.65,w:2.05,h:.85,roof:.66,f:-.65,r:1.8,int:0x2a2c30,suv:1,glb:'sportage'});
 function setCar(){me&&me.parent&&me.parent.remove(me);cabin&&cabin.parent&&cabin.parent.remove(cabin);cabin&&cabin.traverse(o=>{if(o.geometry&&!o.geometry.userData.shared)o.geometry.dispose()});const k=CARS[save.car];me=makeCar(k,colorOf());cabin=makeCabin(k);cur.add(me,cabin)}
 /* drag to look around */
 let ly=0,lp=0,drag=null;
@@ -5077,7 +5081,7 @@ function bike(){const g=new THREE.Group(),W_=mat(0xf2f2f2),D=mat(0x121316);
  g.userData.lamps=[-.3,.3].map((x,i)=>box(.14,.14,.14,new THREE.MeshBasicMaterial({color:i?0x1f6bff:0xff2a1a}),x,1.1,.95,g));return g}
 function roofLamps(g,y){g.userData.lamps=[-.4,.4].map((x,i)=>box(.5,.18,.34,new THREE.MeshBasicMaterial({color:i?0x1f6bff:0xff2a1a}),x,y,.1,g));return g}
 const mcCar=(key,col)=>makeCar(CARS.find(k=>k.glb===key),col);
-const MC_MAKE={bike,cop:i=>roofLamps(mcCar(i%2?'sedan':'lancer','#f1f2f0'),1.55),suv:i=>mcCar(['tucson','suv','hatch'][i%3],'#0b0c0f'),truck:()=>policeBox()};
+const MC_MAKE={bike,cop:i=>roofLamps(mcCar(i%2?'sedan':'lancer','#f1f2f0'),1.55),suv:i=>mcCar(['tucson','sportage','suv','hatch'][i%4],'#0b0c0f'),truck:()=>policeBox()};
 /* each kind: [vehicle, metres ahead of you (negative is behind), metres to the side] */
 const MC={1:{n:'🏍️ موتوسيكلات الشرطة',at:[['bike',9,-3],['bike',9,-1],['bike',9,1],['bike',9,3],['bike',-8,-2.6],['bike',-8,2.6]]},
  2:{n:'🚓 موكب الشرطة',at:[['cop',10,-2.4],['cop',10,2.4],['cop',-10,-3],['cop',-10,3]]},
@@ -5466,8 +5470,8 @@ function buildWar(){
  const wreck=t=>{t.dead=true;if(t.side<0){R.snap=true;addNews('💥 جيشنا دمر دبابة لـ'+foeName(),'ضربة موفقة على الجبهة.')}const b=C_(0x25211c,4);t.g.traverse(o=>{if(o.isMesh&&o.material!==IM.blob)o.material=b});const p=t.g.position;boom(V(p.x,1.8,p.z),2.6);smokes.push([p.x,2.2,p.z]);toast(t.side<0?'💥 دبابة للعدو اتدمرت!':'دبابة لينا اتدمرت',2.5)};
  const hurtTank=(t,n)=>{if(t.dead||t.side>0)return;t.hp-=n;if(t.hp<=0)wreck(t)};
  const downHeli=()=>{if(heli.dead)return;heli.dead=true;boom(heli.g.position.clone(),2.4);toast('💥 هليكوبتر العدو وقعت!',3)};
- const finish=win=>{if(over)return;over=true;R.snap=true;addNews(win?'🎖️ جيشنا انتصر على '+foeName():'⚠️ معركة عنيفة على الجبهة مع '+foeName(),win?'القوات المصرية صدت الهجوم ودمرت دبابات العدو.':'المسعفين نقلوا مصابين من الخط الأمامي، والقتال مستمر.');gun.held=false;fireB.hidden=gunB.hidden=true;warBar.hidden=true;if(win){save.money+=5000;persist()}
-  warEnd.innerHTML=`<h2>${win?'🎖️ انتصرنا!':'اتصبت!'}</h2><div>${win?'جيشنا صد الهجوم. مكافأتك 5000 جنيه.':'المسعفين نقلوك. خليك في الخندق وخد صناديق الإسعاف.'}</div>`;
+ const finish=win=>{if(over)return;over=true;R.snap=true;addNews(win?'🎖️ جيشنا انتصر على '+foeName():'⚠️ معركة عنيفة على الجبهة مع '+foeName(),win?'القوات المصرية صدت الهجوم ودمرت دبابات العدو.':'المسعفين نقلوا مصابين من الخط الأمامي، والقتال مستمر.');gun.held=false;fireB.hidden=gunB.hidden=true;warBar.hidden=true;if(win){save.money+=50000;persist()}
+  warEnd.innerHTML=`<h2>${win?'🎖️ انتصرنا!':'اتصبت!'}</h2><div>${win?'جيشنا صد الهجوم. مكافأتك 50,000 جنيه.':'المسعفين نقلوك. خليك في الخندق وخد صناديق الإسعاف.'}</div>`;
   for(const[l,f]of[['⚔️ العب تاني',goWar],['🪖 ارجع المعسكر',backToCamp],...(vip?[['🏛️ مبنى القيادة',goHQ]]:[])]){const b=document.createElement('button');b.textContent=l;b.onclick=f;warEnd.appendChild(b)}warEnd.hidden=false};
  const hurt=n=>{if(over)return;if(riding||seatOn)n*=.2;hp-=n;hurtT=.35;gun.shake=Math.max(gun.shake,.07);if(hp<=0){hp=0;finish(false)}};
  /* what a shot from the player meets first; aim only has to be right left and right */
@@ -5653,7 +5657,7 @@ function newsApp(){const box=el('div','');box.style.cssText='display:flex;flex-d
  if(warState.on)card('🔴 عاجل: '+foeName()+' أعلنت الحرب على مصر','القوات المسلحة المصرية في حالة استعداد، والقيادة بتطلب من كل واحد يقدر يشارك.',warState.t,'',btn('⚔️ روح الحرب',()=>{$('pclose').click();goWar()},'go'));
  for(const n of newsItems())card(n.title,n.body,n.t,n.img);
  const day=Math.floor(Date.now()/864e5);for(let i=0;i<4;i++){const[a,b]=DAILY[(day+i)%DAILY.length];card(a,b)}
- box.append(el('div','كل الأخبار دي خيالية من عالم اللعبة. موديل MiG-23: Tim Samedov (CC BY 4.0). موديل الصقر GT: Alex.Ka. (CC BY-NC 4.0). موديل الكرنك: Jean-llace cars، والنسر: jsa201077 (CC BY 4.0). موديل الشاص: DR1KING100K (CC BY 4.0). موديل الفهد: Ddiaz Design (CC BY-NC-SA 4.0). موديل الباشا: Ddiaz Design (CC BY-NC-SA 4.0)، والجمل: BHP3D، والعفريت: Tanvir.Ahmed (CC BY 4.0).','mut'));screen('📰 آخر الأخبار',box,back())}
+ box.append(el('div','كل الأخبار دي خيالية من عالم اللعبة. موديل MiG-23: Tim Samedov (CC BY 4.0). موديل الصقر GT: Alex.Ka. (CC BY-NC 4.0). موديل الكرنك: Jean-llace cars، والنسر: jsa201077 (CC BY 4.0). موديل الشاص: DR1KING100K (CC BY 4.0). موديل الفهد: Ddiaz Design (CC BY-NC-SA 4.0). موديل الغزال: ActsOfDoge (Sketchfab Standard، ممنوع إعادة توزيعه). موديل الباشا: Ddiaz Design (CC BY-NC-SA 4.0)، والجمل: BHP3D، والعفريت: Tanvir.Ahmed (CC BY 4.0).','mut'));screen('📰 آخر الأخبار',box,back())}
 /* a war declared or stopped by the commander */
 function onWar(w){if(!w||typeof w.on!=='boolean')return;const was=warState,fresh=Date.now()-(w.t||0)<120000;warState={on:w.on,enemy:Math.max(0,Math.min(FOES.length-1,w.enemy|0)),t:+w.t||0};
  if(warState.t===was.t)return;

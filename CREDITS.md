@@ -30,3 +30,6 @@ Changes to both: badges and lettering removed, wheels split, paint made recolour
 "2025 Hyundai Tucson Plug-In Hybrid" by Ddiaz Design (https://sketchfab.com/ddiaz-design), CC BY-NC-SA 4.0 (http://creativecommons.org/licenses/by-nc-sa/4.0/).
 Source: https://sketchfab.com/3d-models/2025-hyundai-tucson-plug-in-hybrid-48b4df148c3a4ec2875ab082c197b42f
 Changes: badges and lettering removed, engine and hidden parts removed, wheels split, paint made recolourable, geometry reduced. The modified tucson.glb is shared under the same licence. Non-commercial use only.
+
+"2022 Kia Sportage GT Line" by ActsOfDoge (https://sketchfab.com/ActsOfDoge), Sketchfab Standard licence (https://sketchfab.com/licenses).
+Used as part of this game only. The model may not be extracted or redistributed.
