@@ -37,7 +37,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 h1{margin:0;font-size:34px;font-weight:900;color:var(--gold)}h2{margin:0;font-size:19px}
 .mut{color:var(--mut)}
 #cars{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
-#cars button{padding:6px}#cars img{display:block;width:100%;border-radius:8px;margin-bottom:4px}
+#cars button{padding:6px}#cars button[hidden]{display:none}
+.shopcar{display:flex;flex-direction:column;gap:4px;flex:none;padding:8px;border:1px solid var(--line);border-radius:12px;text-align:center}.shopcar img{display:block;width:100%;max-width:300px;margin:0 auto;border-radius:8px}.shopcar button:disabled{opacity:.55}#cars img{display:block;width:100%;border-radius:8px;margin-bottom:4px}
 #mini{align-self:flex-start;width:132px;height:132px;border-radius:12px;border:2px solid #fff;background:#8f8a7c}
 #cars button[aria-pressed=true]{border-color:var(--gold);background:#3a3014}
 #map{width:100%;aspect-ratio:7/7.4;max-width:100%;background:#1d4a6b;border-radius:12px;touch-action:pan-y}
@@ -94,7 +95,7 @@ select,input{background:#0c1117;border:1px solid var(--line);border-radius:10px;
 #bSiren[aria-pressed=true]{background:#c62a20;color:#fff}
 </style>
 <script>addEventListener('error',e=>{const d=document.createElement('div');d.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#7a1f1f;color:#fff;padding:8px;border-radius:8px;font:12px monospace;direction:ltr';d.textContent='خطأ: '+e.message+' @'+e.lineno;d.onclick=()=>d.remove();document.body.appendChild(d)})</script>
-<script>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(/^\d+$/.test(t)&&+t>1798780924&&!location.search.includes('v='+t))location.replace(location.pathname+'?v='+t)}).catch(()=>{})</script>
+<script>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(/^\d+$/.test(t)&&+t>1798808045&&!location.search.includes('v='+t))location.replace(location.pathname+'?v='+t)}).catch(()=>{})</script>
 </head>
 <body>
 <div id="app">
@@ -4221,7 +4222,6 @@ let me,cabin,inside=false;
 let cur=sc;
 const colorOf=()=>(save.cols||{})[save.car]||CARS[save.car].col;
 CARS.push({n:'الكثبان',d:'دفع رباعي صحراوي',col:'#d2741f',top:200,acc:30,l:4.9,w:2.04,h:.95,roof:.72,f:-.7,r:2,int:0x7a5636,dune:1});
-if(!save.dune){save.dune=1;save.car=CARS.length-1;persist()}
 CARS.push({n:'الصقر GT',d:'كوبيه سباق سريعة',col:'#15171a',top:260,acc:36,l:4.65,w:2.03,h:.66,roof:.52,f:-.55,r:1.2,int:0x2a2c30,glb:'gtr'});
 CARS.push({n:'الكرنك',d:'سيدان اقتصادية',col:'#8e1620',top:185,acc:25,l:4.45,w:1.85,h:.68,roof:.55,f:-.55,r:1.2,int:0x6a6f78,glb:'sedan'});
 CARS.push({n:'النسر',d:'دفع رباعي عائلي',col:'#f1f2f0',top:195,acc:28,l:4.8,w:2.0,h:.95,roof:.74,f:-.7,r:2.2,int:0x3a2f28,suv:1,glb:'suv'});
@@ -4231,6 +4231,10 @@ CARS.push({n:'الجمل',d:'دبل كابينة شغل وسفر',col:'#8a8f96',
 CARS.push({n:'العفريت',d:'سيدان رياضية',col:'#0d2f7a',top:240,acc:34,l:4.57,w:2.05,h:.68,roof:.54,f:-.55,r:1.2,int:0x222428,glb:'lancer'});
 CARS.push({n:'الفهد',d:'كروس أوفر هجين',col:'#c9ccd1',top:205,acc:28,l:4.64,w:2.05,h:.85,roof:.66,f:-.65,r:1.8,int:0x2a2c30,suv:1,glb:'tucson'});
 CARS.push({n:'الغزال',d:'كروس أوفر عصري',col:'#f1f2f0',top:200,acc:27,l:4.65,w:2.05,h:.85,roof:.66,f:-.65,r:1.8,int:0x2a2c30,suv:1,glb:'sportage'});
+/* one free car; the model cars are bought with game money from the phone app عربياتي */
+const PRICES={sedan:60000,lancer:190000,pickup:220000,hilux:240000,sportage:260000,tucson:280000,hatch:320000,suv:350000,gtr:450000};
+const hasCar=i=>i===0||!!(CARS[i]&&CARS[i].glb&&(save.owned||[]).includes(CARS[i].glb));
+const fixCar=()=>{if(!hasCar(save.car)){save.car=0;persist()}};
 function setCar(){me&&me.parent&&me.parent.remove(me);cabin&&cabin.parent&&cabin.parent.remove(cabin);cabin&&cabin.traverse(o=>{if(o.geometry&&!o.geometry.userData.shared)o.geometry.dispose()});const k=CARS[save.car];me=makeCar(k,colorOf());cabin=makeCabin(k);cur.add(me,cabin)}
 /* drag to look around */
 let ly=0,lp=0,drag=null;
@@ -4342,10 +4346,11 @@ $('bMenu').onclick=()=>{paused=true;$('menu').hidden=false;$('start').textConten
 $('bCam').onclick=()=>{ly=lp=0;inside=!inside;$('speed').style.opacity=1;$('bCam').textContent=inside?'🚗':'🎥'};
 const tr=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});tr.setSize(300,180);
 function thumb(k){if(k.glb&&!GLB[k.glb])return'thumb_'+k.glb+'.jpg';/* the model itself loads only when the car is used */const t=new THREE.Scene();t.background=new THREE.Color(0xc7d3de);t.add(new THREE.HemisphereLight(0xffffff,0x666666,1));const d=new THREE.DirectionalLight(0xffffff,.7);d.position.set(-5,8,-4);t.add(d);t.add(makeCar(k,(save.cols||{})[CARS.indexOf(k)]||k.col));const c=new THREE.PerspectiveCamera(32,300/180,.1,50);c.position.set(-5.1,2.35,-5.3);c.lookAt(0,.62,0);tr.render(t,c);return tr.domElement.toDataURL('image/jpeg',.85)}
-CARS.forEach((k,i)=>{const b=document.createElement('button');b.innerHTML=`<img alt="${k.n}" src="${thumb(k)}">${k.n}<br><small class="mut">${k.d}</small>`;b.setAttribute('aria-pressed',i===save.car);
+CARS[0].n='الأسطى';fixCar();
+CARS.forEach((k,i)=>{const b=document.createElement('button');b.hidden=!hasCar(i);b.innerHTML=`<img alt="${k.n}" src="${thumb(k)}">${k.n}<br><small class="mut">${k.d}</small>`;b.setAttribute('aria-pressed',i===save.car);
  b.onclick=()=>{save.car=i;persist();if(!job)setCar();paintCards()};$('cars').appendChild(b)});
 const SW=['#b9c0c8','#f1f2f0','#15171a','#b3132b','#1d2b45','#1f6b4a','#c9962f'];
-function paintCards(){[...$('cars').children].forEach((c,j)=>{c.setAttribute('aria-pressed',j===save.car)});[...$('cols').children].forEach(c=>c.setAttribute('aria-pressed',c.dataset.c===colorOf()))}
+function paintCards(){[...$('cars').children].forEach((c,j)=>{c.hidden=!hasCar(j);c.setAttribute('aria-pressed',j===save.car)});[...$('cols').children].forEach(c=>c.setAttribute('aria-pressed',c.dataset.c===colorOf()))}
 SW.forEach(col=>{const b=document.createElement('button');b.className='sw';b.dataset.c=col;b.style.background=col;b.setAttribute('aria-label','لون '+col);
  b.onclick=()=>{(save.cols=save.cols||{})[save.car]=col;persist();if(!job)setCar();$('cars').children[save.car].querySelector('img').src=thumb(CARS[save.car]);paintCards()};$('cols').appendChild(b)});paintCards();
 $('start').onclick=()=>{audio();$('menu').hidden=true;if(active())paused=!$('cop').hidden;else if(!resumeTrip())openMap()};
@@ -4589,8 +4594,19 @@ function setGfx(n){save.gfx=n;persist();for(const[m,map,slot='normalMap']of bump
 function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
 function screen(title,...kids){$('ptitle').textContent=title;$('pbody').replaceChildren(...kids)}
 function btn(t,fn,cls){const b=el('button',t,cls);b.onclick=fn;return b}
-function home(){const a=el('div','','apps');a.append(btn('🏦 فلوسي باي',bank),btn('👥 جهات الاتصال',contacts),btn('⚙️ الإعدادات',settings),btn('📰 آخر الأخبار',newsApp),btn('🪖 معسكر الجيش',goCamp),...(vip?[btn('🏛️ مبنى القيادة',goHQ)]:[]),btn('💼 الشغل',work),btn('🏘️ العقار',estate));screen('الموبايل',a)}
+function home(){const a=el('div','','apps');a.append(btn('🏦 فلوسي باي',bank),btn('🚗 عربياتي',myCars),btn('👥 جهات الاتصال',contacts),btn('⚙️ الإعدادات',settings),btn('📰 آخر الأخبار',newsApp),btn('🪖 معسكر الجيش',goCamp),...(vip?[btn('🏛️ مبنى القيادة',goHQ)]:[]),btn('💼 الشغل',work),btn('🏘️ العقار',estate));screen('الموبايل',a)}
 const back=()=>btn('‹ رجوع',home);
+const egp=n=>n.toLocaleString('en-US')+' ج';
+function useCar(i){save.car=i;persist();if(!job)setCar();paintCards()}
+function buyCar(i){const k=CARS[i],price=PRICES[k.glb];if(hasCar(i)||save.money<price)return;
+ lastNote='شراء '+k.n;save.money-=price;(save.owned=save.owned||[]).push(k.glb);useCar(i);$('money').textContent='💰'+save.money+' ج';toast('مبروك! '+k.n+' بقت بتاعتك 🎉',4);myCars()}
+function myCars(){const list=CARS.map((k,i)=>({k,i})).filter(x=>x.k.glb).sort((a,b)=>PRICES[a.k.glb]-PRICES[b.k.glb]);
+ screen('عربياتي',el('h2','💰 '+egp(save.money)),el('div','بفلوس اللعبة بس، مش فلوس حقيقية.','mut'),...list.map(({k,i})=>{
+  const d=el('div','','shopcar'),img=el('img','');img.src=thumb(k);img.alt=k.n;d.append(img,el('b',k.n),el('small',k.d,'mut'));
+  const price=PRICES[k.glb];
+  if(hasCar(i))d.append(save.car===i?el('div','✅ راكبها دلوقتي'):btn('🔑 اركبها',()=>{useCar(i);myCars()}));
+  else{const b=btn('🛒 اشتري بـ '+egp(price),()=>buyCar(i),'go');if(save.money<price){b.disabled=true;b.textContent=egp(price)+' · ناقصك '+egp(price-save.money)}d.append(b)}
+  return d}),back())}
 function copGarage(){screen('اختار عربيتك يا حضرة الظابط',...Object.entries(COP_CARS).map(([k,c])=>btn(c[0]+(save.copCar===k?' ✅':''),()=>{save.copCar=k;persist();$('pclose').click();startJob('police')},'')),btn('رجوع',work))}
 function work(){screen('الشغل',...(job?[el('div','إنت شغال دلوقتي: '+JOBS[job.id].n),...(job.id==='police'?[btn('🚓 غيّر عربية الشرطة',copGarage,'')]:[]),btn('سيب الشغل وارجع لعربيتك',()=>{stopJob();work()})]:Object.entries(JOBS).map(([id,j])=>btn(j.n+' · '+j.pay+' ج للمهمة',()=>{if(id==='police')return copGarage();$('pclose').click();startJob(id)},''))),el('div','الشغل بيتعمل جوه المدينة.','mut'),back())}
 function estate(msg){if(mode!=='town'){screen('العقار',el('div','الفلل بتتشاف وتتشترى وإنت جوه المدينة. أول ما توصل، افتح العقار.','mut'),back());return}
@@ -4803,7 +4819,7 @@ for(const b of $('tabs').children)b.onclick=()=>tab(b.dataset.k);
 $('gCity').onclick=()=>{audio();$('menu').hidden=true;openMap()};
 /* play (and every reload) starts inside the city */
 $('start').onclick=()=>{audio();if(active()){$('menu').hidden=true;paused=!$('cop').hidden}else goCity()};$('gHouse').onclick=()=>goCity([40,4,-Math.PI/2]);$('gGarage').onclick=()=>tab('garage');$('gTest').onclick=()=>tab('test');
-function paintTests(){$('tests').replaceChildren(...CARS.map((k,i)=>{const d=el('div','','card'),bar=(n,val,max,unit)=>{const r=el('div','','stat');const t=el('i','');const f=el('b','');f.style.width=Math.min(100,val/max*100)+'%';t.append(f);r.append(el('span',n),t,el('span',val+unit));return r};
+function paintTests(){$('tests').replaceChildren(...CARS.map((k,i)=>{if(!hasCar(i))return'';const d=el('div','','card'),bar=(n,val,max,unit)=>{const r=el('div','','stat');const t=el('i','');const f=el('b','');f.style.width=Math.min(100,val/max*100)+'%';t.append(f);r.append(el('span',n),t,el('span',val+unit));return r};
   d.append(el('b',k.n),bar('السرعة',k.top,240,' كم/س'),bar('العزم',k.acc,36,''),btn('🏁 جرّبها في العلمين',()=>{save.car=i;persist();stopJob();setCar();paintCards();goCity([4,200,0]);testing={t:0};toast('دوس بنزين من الثبات ونقيس لك من 0 لـ 100 ⏱️',5)},'go'));return d}))}
 function paintSet(){const g=save.gfx||'mid';$('sets').replaceChildren(el('div','الجرافيك'),...[['low','واطي (أسرع)'],['mid','متوسط'],['high','عالي']].map(([k,t])=>btn((g===k?'✅ ':'')+t,()=>{setGfx(k);paintSet()})),btn(save.night?'🌙 ليل':'☀️ نهار',()=>{setNight(!save.night);paintSet()}),btn(mute?'🔇 الصوت مقفول':'🔊 الصوت شغال',()=>{$('bSnd').click();paintSet()}))}
 tab('home');
@@ -5755,7 +5771,7 @@ $('gbtn').onclick=async()=>{const name=myName();if(name===null)return;audio();
 async function enter(user,name){const uid=user.uid;
  if((await db.ref('bans/'+uid).once('value')).val()){say('الحساب ده محظور من السيرفر 🚫');return}
  const w=(await db.ref('wallet/'+uid).once('value')).val()||{};
- me_={uid,name};SKEY='sekka_on';save.money=Number.isFinite(w.money)?w.money:250000;save.villas=Object.values(w.villas||{});save.tx=[];seen=save.money;metres=0;persist();showMoney();
+ me_={uid,name};SKEY='sekka_on';save.money=Number.isFinite(w.money)?w.money:250000;save.villas=Object.values(w.villas||{});save.owned=Object.values(w.owned||{});fixCar();setCar();paintCards();save.tx=[];seen=save.money;metres=0;persist();showMoney();
  /* only the admin is allowed (by the database rules) to read the ban list */
  try{await db.ref('bans').once('value');isAdmin=true}catch(e){isAdmin=false}
  db.ref('.info/connected').on('value',s=>{if(s.val()){db.ref('players/'+uid).onDisconnect().remove();sent=''}});
@@ -5783,7 +5799,7 @@ function state(){const p={name:me_.name,car:save.car,col:String(colorOf()),mc:mc
  return p}
 setInterval(()=>{if(!me_)return;const p=state(),j=JSON.stringify(p),now=Date.now();
  if(j!==sent||now-beat>10000){sent=j;beat=now;db.ref('players/'+me_.uid).set(p).catch(()=>{})}},200);
-setInterval(()=>{if(!me_)return;const w={name:me_.name,money:Math.round(save.money),villas:save.villas||[]},j=JSON.stringify(w);
+setInterval(()=>{if(!me_)return;const w={name:me_.name,money:Math.round(save.money),villas:save.villas||[],owned:save.owned||[]},j=JSON.stringify(w);
  if(j!==walletSent){walletSent=j;db.ref('wallet/'+me_.uid).set(w).catch(()=>{})}},2000);
 
 /* draw the other players' cars with their names */
