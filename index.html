@@ -85,12 +85,16 @@ select,input{background:#0c1117;border:1px solid var(--line);border-radius:10px;
 #dock{position:sticky;bottom:0;margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-block:8px calc(10px + env(safe-area-inset-bottom,0px));background:#0c1118f5}
 #start{font-size:17px;padding:13px;border-radius:16px}#tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#tabs button{padding:6px 0;border-radius:14px;font-size:18px}#tabs button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
 .sheet,#screen,#big,.sheet #map{touch-action:none}
+/* the way out of a map stays on screen however far the sheet is scrolled */
+.mhead{position:sticky;top:0;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:10px;background:#10151c;padding-block:4px}
+.xbtn{flex:none;width:46px;height:46px;padding:0;font-size:22px;border-radius:12px;background:#b3261e;color:#fff;border:2px solid #fff}
+#app.wide #big{width:min(100%,calc(var(--h) * .7))!important;align-self:center}
 #bAct,#bAct2{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 150px);z-index:6;font-size:19px;padding:12px 22px;white-space:nowrap}
 #bAct2{bottom:calc(env(safe-area-inset-bottom,0px) + 208px)}
 #bSiren[aria-pressed=true]{background:#c62a20;color:#fff}
 </style>
 <script>addEventListener('error',e=>{const d=document.createElement('div');d.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#7a1f1f;color:#fff;padding:8px;border-radius:8px;font:12px monospace;direction:ltr';d.textContent='خطأ: '+e.message+' @'+e.lineno;d.onclick=()=>d.remove();document.body.appendChild(d)})</script>
-<script>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(/^\d+$/.test(t)&&+t>1798762164&&!location.search.includes('v='+t))location.replace(location.pathname+'?v='+t)}).catch(()=>{})</script>
+<script>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(/^\d+$/.test(t)&&+t>1798779355&&!location.search.includes('v='+t))location.replace(location.pathname+'?v='+t)}).catch(()=>{})</script>
 </head>
 <body>
 <div id="app">
@@ -118,7 +122,7 @@ select,input{background:#0c1117;border:1px solid var(--line);border-radius:10px;
   <nav id="tabs"><button data-k="home">🏠<span>الرئيسية</span></button><button data-k="garage">🚘<span>الجراج</span></button><button data-k="test">🏁<span>اختبار</span></button><button data-k="set">⚙️<span>الإعدادات</span></button></nav></div>
 </div></div>
 <div id="mapS" class="sheet side" hidden><div class="wrap">
- <h2>رايح فين؟</h2>
+ <div class="mhead"><h2>رايح فين؟</h2><button class="xbtn" id="mapX" aria-label="اقفل الخريطة">✕</button></div>
  <div class="row"><label>من <select id="from"></select></label><label>إلى <select id="to"></select></label></div>
  <canvas id="map" aria-label="خريطة محافظات مصر 3D"></canvas>
  <div class="mut">اسحب يمين وشمال تلف الخريطة، ودوس على محافظة.</div>
@@ -128,7 +132,7 @@ select,input{background:#0c1117;border:1px solid var(--line);border-radius:10px;
 <button id="horn" aria-label="كلاكس" hidden>📣</button>
 <div id="joy" aria-label="عصا المشي" hidden><i></i></div>
 <div id="rush"></div>
-<div id="bigS" class="sheet side" hidden><div class="wrap"><h2>خريطة الشوارع</h2><canvas id="big" width="640" height="760" style="width:100%;height:auto;border-radius:12px"></canvas>
+<div id="bigS" class="sheet side" hidden><div class="wrap"><div class="mhead"><h2>خريطة الشوارع</h2><button class="xbtn" id="bigX" aria-label="اقفل الخريطة">✕</button></div><canvas id="big" width="640" height="760" style="width:100%;height:auto;border-radius:12px"></canvas>
 <div class="mut">م المستشفى · ش الشرطة · ط المطافي · ب البنوك · ف الفلل</div><div class="row"><button class="go" id="bigClose">رجوع للسواقة</button><button id="bigEg">خريطة المحافظات</button></div></div></div>
 <div id="phone" hidden><div id="screen"><div class="row" style="justify-content:space-between"><b id="ptitle">الموبايل</b><button id="pclose">✕</button></div><div id="pbody"></div></div></div>
 <div id="cop" class="sheet side" hidden><div class="wrap">
@@ -4326,6 +4330,7 @@ const active=()=>mode==='town'||!!(trip&&!trip.arrived);
 function openMap(){paused=true;$('mapS').hidden=false;$('from').value=save.city;$('to').value=trip&&!trip.arrived?trip.to:(save.city===I('سوهاج')?3:I('سوهاج'));drawMap()}
 $('from').onchange=$('to').onchange=drawMap;
 $('drive').onclick=()=>{const f=+$('from').value,t=+$('to').value;save.city=f;persist();audio();trip=null;leaveTown();enterTown(f,f===t?null:t)};
+$('mapX').onclick=()=>$('close').onclick();
 $('close').onclick=()=>{$('mapS').hidden=true;if(!active())$('menu').hidden=false;else paused=!$('cop').hidden};
 $('bMap').onclick=openMap;
 $('bMenu').onclick=()=>{paused=true;$('menu').hidden=false;$('start').textContent=active()?'كمّل السواقة':'افتح الخريطة'};
@@ -4602,7 +4607,7 @@ function call(n){const say=el('div','بيرن...','msg');screen(n,say,back());se
 function settings(){const g=save.gfx||'mid';screen('الإعدادات',el('div','الجرافيك'),...[['low','واطي (أسرع)'],['mid','متوسط'],['high','عالي']].map(([k,t])=>btn((g===k?'✅ ':'')+t,()=>{setGfx(k);settings()})),btn(save.night?'🌙 ليل (دوس للنهار)':'☀️ نهار (دوس لليل)',()=>{setNight(!save.night);settings()}),btn(mute?'🔇 الصوت مقفول':'🔊 الصوت شغال',()=>{$('bSnd').click();settings()}),back())}
 let bigPaused=false;
 $('mini').onclick=()=>{bigPaused=paused;paused=true;for(const k in key)key[k]=false;$('bigS').hidden=false;miniMap('big',1.25)};
-$('bigClose').onclick=()=>{$('bigS').hidden=true;paused=bigPaused};
+$('bigClose').onclick=$('bigX').onclick=()=>{$('bigS').hidden=true;paused=bigPaused};
 $('bigEg').onclick=()=>{$('bigS').hidden=true;openMap()};
 $('bPhone').onclick=()=>{wasPaused=paused;paused=true;for(const k in key)key[k]=false;$('rush').style.opacity=0;$('phone').hidden=false;home()};
 $('pclose').onclick=()=>{$('phone').hidden=true;paused=wasPaused};
