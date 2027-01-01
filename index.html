@@ -95,7 +95,7 @@ select,input{background:#0c1117;border:1px solid var(--line);border-radius:10px;
 #bSiren[aria-pressed=true]{background:#c62a20;color:#fff}
 </style>
 <script>addEventListener('error',e=>{const d=document.createElement('div');d.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#7a1f1f;color:#fff;padding:8px;border-radius:8px;font:12px monospace;direction:ltr';d.textContent='خطأ: '+e.message+' @'+e.lineno;d.onclick=()=>d.remove();document.body.appendChild(d)})</script>
-<script>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(/^\d+$/.test(t)&&+t>1798808045&&!location.search.includes('v='+t))location.replace(location.pathname+'?v='+t)}).catch(()=>{})</script>
+<script>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(/^\d+$/.test(t)&&+t>1798808356&&!location.search.includes('v='+t))location.replace(location.pathname+'?v='+t)}).catch(()=>{})</script>
 </head>
 <body>
 <div id="app">
@@ -4233,7 +4233,7 @@ CARS.push({n:'الفهد',d:'كروس أوفر هجين',col:'#c9ccd1',top:205,a
 CARS.push({n:'الغزال',d:'كروس أوفر عصري',col:'#f1f2f0',top:200,acc:27,l:4.65,w:2.05,h:.85,roof:.66,f:-.65,r:1.8,int:0x2a2c30,suv:1,glb:'sportage'});
 /* one free car; the model cars are bought with game money from the phone app عربياتي */
 const PRICES={sedan:60000,lancer:190000,pickup:220000,hilux:240000,sportage:260000,tucson:280000,hatch:320000,suv:350000,gtr:450000};
-const hasCar=i=>i===0||!!(CARS[i]&&CARS[i].glb&&(save.owned||[]).includes(CARS[i].glb));
+const hasCar=i=>i===0||!!(save.all&&CARS[i]&&CARS[i].glb)||!!(CARS[i]&&CARS[i].glb&&(save.owned||[]).includes(CARS[i].glb));
 const fixCar=()=>{if(!hasCar(save.car)){save.car=0;persist()}};
 function setCar(){me&&me.parent&&me.parent.remove(me);cabin&&cabin.parent&&cabin.parent.remove(cabin);cabin&&cabin.traverse(o=>{if(o.geometry&&!o.geometry.userData.shared)o.geometry.dispose()});const k=CARS[save.car];me=makeCar(k,colorOf());cabin=makeCabin(k);cur.add(me,cabin)}
 /* drag to look around */
@@ -5771,9 +5771,11 @@ $('gbtn').onclick=async()=>{const name=myName();if(name===null)return;audio();
 async function enter(user,name){const uid=user.uid;
  if((await db.ref('bans/'+uid).once('value')).val()){say('الحساب ده محظور من السيرفر 🚫');return}
  const w=(await db.ref('wallet/'+uid).once('value')).val()||{};
- me_={uid,name};SKEY='sekka_on';save.money=Number.isFinite(w.money)?w.money:250000;save.villas=Object.values(w.villas||{});save.owned=Object.values(w.owned||{});fixCar();setCar();paintCards();save.tx=[];seen=save.money;metres=0;persist();showMoney();
+ me_={uid,name};SKEY='sekka_on';save.money=Number.isFinite(w.money)?w.money:250000;save.villas=Object.values(w.villas||{});save.owned=Object.values(w.owned||{});save.tx=[];seen=save.money;metres=0;persist();showMoney();
  /* only the admin is allowed (by the database rules) to read the ban list */
  try{await db.ref('bans').once('value');isAdmin=true}catch(e){isAdmin=false}
+ /* the admin has every car unlocked */
+ save.all=isAdmin?1:0;fixCar();setCar();paintCards();persist();
  db.ref('.info/connected').on('value',s=>{if(s.val()){db.ref('players/'+uid).onDisconnect().remove();sent=''}});
  db.ref('players').on('value',s=>{others=s.val()||{};delete others[uid];if(!$('adm').hidden)paintAdmin()});
  db.ref('bans/'+uid).on('value',s=>{if(s.val())out('اتحظرت من السيرفر 🚫')});
@@ -5786,7 +5788,7 @@ async function enter(user,name){const uid=user.uid;
  $('login').hidden=true;
  if(isAdmin){goHQ()}else toast('أهلًا يا '+name+'! إنت أونلاين 🌍',4)}
 
-function out(text){vip=false;HQnet=null;setMotorcade(0);db.ref('players/'+me_.uid).remove().catch(()=>{});me_=null;paused=true;firebase.auth().signOut().finally(()=>{$('adm').hidden=true;$('admBtn').hidden=true;$('login').hidden=false;$('gbtn').disabled=$('offbtn').disabled=true;say(text)})}
+function out(text){save.all=0;fixCar();setCar();paintCards();vip=false;HQnet=null;setMotorcade(0);db.ref('players/'+me_.uid).remove().catch(()=>{});me_=null;paused=true;firebase.auth().signOut().finally(()=>{$('adm').hidden=true;$('admBtn').hidden=true;$('login').hidden=false;$('gbtn').disabled=$('offbtn').disabled=true;say(text)})}
 function goTown(city,x,z){if(mode!=='town'||town.city!==city){trip=null;leaveTown();enterTown(city,null)}else if(town.foot)onFoot(false);for(const i of['mapS','menu','cop'])$(i).hidden=true;paused=false;v=0;town.x=x;town.z=z}
 function run(c){if(c.t==='kick')out('الأدمن طلّعك من السيرفر');
  else if(c.t==='money'&&Number.isFinite(c.a)){save.money=Math.max(0,save.money+c.a);lastNote='من الأدمن';persist();showMoney();toast((c.a>0?'الأدمن ادّاك ':'الأدمن خصم منك ')+Math.abs(c.a)+' ج',5)}
