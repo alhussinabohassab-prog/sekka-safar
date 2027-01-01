@@ -95,7 +95,7 @@ select,input{background:#0c1117;border:1px solid var(--line);border-radius:10px;
 #bSiren[aria-pressed=true]{background:#c62a20;color:#fff}
 </style>
 <script>addEventListener('error',e=>{const d=document.createElement('div');d.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#7a1f1f;color:#fff;padding:8px;border-radius:8px;font:12px monospace;direction:ltr';d.textContent='خطأ: '+e.message+' @'+e.lineno;d.onclick=()=>d.remove();document.body.appendChild(d)})</script>
-<script>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(/^\d+$/.test(t)&&+t>1798808356&&!location.search.includes('v='+t))location.replace(location.pathname+'?v='+t)}).catch(()=>{})</script>
+<script>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(/^\d+$/.test(t)&&+t>1798808619&&!location.search.includes('v='+t))location.replace(location.pathname+'?v='+t)}).catch(()=>{})</script>
 </head>
 <body>
 <div id="app">
@@ -5724,6 +5724,7 @@ $('app').insertAdjacentHTML('beforeend',`
  <h1>سكة سفر</h1>
  <input id="pname" maxlength="16" placeholder="اكتب اسمك في اللعبة" aria-label="اسم اللاعب">
  <button id="gbtn">دخول بحساب جوجل (أونلاين)</button>
+ <button id="gstbtn">👤 دخول كضيف (أونلاين من غير جيميل)</button>
  <button id="offbtn" class="go">العب أوفلاين</button>
  <div id="lmsg" class="mut" role="status"></div>
 </div></div>
@@ -5758,15 +5759,23 @@ const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s
 const ready=(async()=>{if(!FIREBASE_CONFIG)return false;
  for(const p of['app','auth','database'])await load(`https://www.gstatic.com/firebasejs/10.12.2/firebase-${p}-compat.js`);
  firebase.initializeApp(FIREBASE_CONFIG);db=firebase.database();return true})().catch(()=>false);
-let ok=false;ready.then(r=>{ok=r;if(!r)say(FIREBASE_CONFIG?'مفيش اتصال بالسيرفر. جرّب أوفلاين.':'الأونلاين لسه متوصلش بـ Firebase. تقدر تلعب أوفلاين.');else firebase.auth().onAuthStateChanged(u=>{if(u&&!me_){say('أهلًا، دوس دخول بجوجل عشان تكمل')}})});
+let ok=false;ready.then(r=>{ok=r;if(!r)say(FIREBASE_CONFIG?'مفيش اتصال بالسيرفر. جرّب أوفلاين.':'الأونلاين لسه متوصلش بـ Firebase. تقدر تلعب أوفلاين.');else firebase.auth().onAuthStateChanged(u=>{if(u&&!me_){say(u.isAnonymous?'أهلًا، دوس دخول كضيف عشان تكمل':'أهلًا، دوس دخول بجوجل عشان تكمل')}})});
 $('offbtn').onclick=()=>{if(myName()===null)return;audio();$('login').hidden=true;toast('أهلًا يا '+save.name+'! كل ما تمشي تكسب فلوس 💰',4)};
 $('gbtn').onclick=async()=>{const name=myName();if(name===null)return;audio();
  if(!ok){say(FIREBASE_CONFIG?'لسه بيتصل، جرّب تاني':'الأونلاين لسه متوصلش بـ Firebase.');return}
  try{say('بيدخل...');const au=firebase.auth();
   /* the popup must open straight from the tap */
-  const user=au.currentUser||(await au.signInWithPopup(new firebase.auth.GoogleAuthProvider())).user;
+  const user=(au.currentUser&&!au.currentUser.isAnonymous&&au.currentUser)||(await au.signInWithPopup(new firebase.auth.GoogleAuthProvider())).user;
   await enter(user,name)}
  catch(e){me_=null;say('الدخول فشل: '+(e.code||e.message)+'. افتح الموقع من Chrome مش من جوه تطبيق تاني.')}};
+
+/* guest: an anonymous Firebase account, remembered on this phone */
+$('gstbtn').onclick=async()=>{const name=myName();if(name===null)return;audio();
+ if(!ok){say(FIREBASE_CONFIG?'لسه بيتصل، جرّب تاني':'الأونلاين لسه متوصلش بـ Firebase.');return}
+ try{say('بيدخل...');const au=firebase.auth();
+  const user=au.currentUser&&au.currentUser.isAnonymous?au.currentUser:(await au.signInAnonymously()).user;
+  await enter(user,name)}
+ catch(e){me_=null;say(e.code==='auth/operation-not-allowed'||e.code==='auth/admin-restricted-operation'?'دخول الضيف لسه متفعّلش على السيرفر.':'الدخول فشل: '+(e.code||e.message))}};
 
 async function enter(user,name){const uid=user.uid;
  if((await db.ref('bans/'+uid).once('value')).val()){say('الحساب ده محظور من السيرفر 🚫');return}
@@ -5788,7 +5797,7 @@ async function enter(user,name){const uid=user.uid;
  $('login').hidden=true;
  if(isAdmin){goHQ()}else toast('أهلًا يا '+name+'! إنت أونلاين 🌍',4)}
 
-function out(text){save.all=0;fixCar();setCar();paintCards();vip=false;HQnet=null;setMotorcade(0);db.ref('players/'+me_.uid).remove().catch(()=>{});me_=null;paused=true;firebase.auth().signOut().finally(()=>{$('adm').hidden=true;$('admBtn').hidden=true;$('login').hidden=false;$('gbtn').disabled=$('offbtn').disabled=true;say(text)})}
+function out(text){save.all=0;fixCar();setCar();paintCards();vip=false;HQnet=null;setMotorcade(0);db.ref('players/'+me_.uid).remove().catch(()=>{});me_=null;paused=true;(firebase.auth().currentUser&&firebase.auth().currentUser.isAnonymous?Promise.resolve():firebase.auth().signOut()).finally(()=>{$('adm').hidden=true;$('admBtn').hidden=true;$('login').hidden=false;$('gbtn').disabled=$('gstbtn').disabled=$('offbtn').disabled=true;say(text)})}
 function goTown(city,x,z){if(mode!=='town'||town.city!==city){trip=null;leaveTown();enterTown(city,null)}else if(town.foot)onFoot(false);for(const i of['mapS','menu','cop'])$(i).hidden=true;paused=false;v=0;town.x=x;town.z=z}
 function run(c){if(c.t==='kick')out('الأدمن طلّعك من السيرفر');
  else if(c.t==='money'&&Number.isFinite(c.a)){save.money=Math.max(0,save.money+c.a);lastNote='من الأدمن';persist();showMoney();toast((c.a>0?'الأدمن ادّاك ':'الأدمن خصم منك ')+Math.abs(c.a)+' ج',5)}
