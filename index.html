@@ -97,7 +97,7 @@ select,input{background:#0c1117;border:1px solid var(--line);border-radius:10px;
 #bSiren[aria-pressed=true]{background:#c62a20;color:#fff}
 </style>
 <script>addEventListener('error',e=>{const d=document.createElement('div');d.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#7a1f1f;color:#fff;padding:8px;border-radius:8px;font:12px monospace;direction:ltr';d.textContent='خطأ: '+e.message+' @'+e.lineno;d.onclick=()=>d.remove();document.body.appendChild(d)})</script>
-<script>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(/^\d+$/.test(t)&&+t>1798904163&&!location.search.includes('v='+t))location.replace(location.pathname+'?v='+t)}).catch(()=>{})</script>
+<script>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(/^\d+$/.test(t)&&+t>1798904366&&!location.search.includes('v='+t))location.replace(location.pathname+'?v='+t)}).catch(()=>{})</script>
 </head>
 <body>
 <div id="app">
@@ -6197,8 +6197,10 @@ async function enter(user,name){const uid=user.uid;
  try{await db.ref('bans').once('value');isAdmin=true}catch(e){isAdmin=false}
  /* the admin has every car unlocked */
  save.all=isAdmin?1:0;fixCar();setCar();paintCards();persist();
- db.ref('.info/connected').on('value',s=>{if(s.val()){db.ref('players/'+uid).onDisconnect().remove();sent=''}});
- db.ref('players').on('value',s=>{others=s.val()||{};delete others[uid];if(isAdmin)paintNs();if(!$('adm').hidden)paintAdmin()});
+ db.ref('.info/connected').on('value',s=>{if(s.val()){armed=null;arm();sent=''}});
+ db.ref('players').on('value',s=>{others=s.val()||{};delete others[uid];
+  /* applicants and members who closed the game stay on file, but are not players in the world */
+  offline={};for(const id in others)if(others[id].off){offline[id]=others[id];delete others[id]}if(isAdmin)paintNs();if(!$('adm').hidden)paintAdmin()});
  db.ref('bans/'+uid).on('value',s=>{if(s.val())out('اتحظرت من السيرفر 🚫')});
  db.ref('cmd/'+uid).on('child_added',s=>{const c=s.val();s.ref.remove();if(c)run(c)});
  let first=true;db.ref('server/ann').on('value',s=>{const a=s.val();if(a&&(!first||Date.now()-a.t<60000))toast('📢 '+String(a.text).slice(0,80),7);first=false});
@@ -6209,19 +6211,24 @@ async function enter(user,name){const uid=user.uid;
  $('login').hidden=true;
  if(isAdmin){goHQ()}else toast('أهلًا يا '+name+'! إنت أونلاين 🌍',4)}
 
-function out(text){save.all=0;fixCar();setCar();paintCards();vip=false;HQnet=null;setMotorcade(0);db.ref('players/'+me_.uid).remove().catch(()=>{});me_=null;paused=true;(firebase.auth().currentUser&&firebase.auth().currentUser.isAnonymous?Promise.resolve():firebase.auth().signOut()).finally(()=>{$('adm').hidden=true;$('admBtn').hidden=true;$('login').hidden=false;$('gbtn').disabled=$('gstbtn').disabled=$('offbtn').disabled=true;say(text)})}
+function out(text){save.all=0;fixCar();setCar();paintCards();vip=false;HQnet=null;setMotorcade(0);db.ref('players/'+me_.uid).onDisconnect().remove();db.ref('players/'+me_.uid).remove().catch(()=>{});armed=null;me_=null;paused=true;(firebase.auth().currentUser&&firebase.auth().currentUser.isAnonymous?Promise.resolve():firebase.auth().signOut()).finally(()=>{$('adm').hidden=true;$('admBtn').hidden=true;$('login').hidden=false;$('gbtn').disabled=$('gstbtn').disabled=$('offbtn').disabled=true;say(text)})}
 function goTown(city,x,z){if(mode!=='town'||town.city!==city){trip=null;leaveTown();enterTown(city,null)}else if(town.foot)onFoot(false);for(const i of['mapS','menu','cop'])$(i).hidden=true;paused=false;v=0;town.x=x;town.z=z}
 function run(c){if(c.t==='kick')out('الأدمن طلّعك من السيرفر');
  else if(c.t==='money'&&Number.isFinite(c.a)){save.money=Math.max(0,save.money+c.a);lastNote='من الأدمن';persist();showMoney();toast((c.a>0?'الأدمن ادّاك ':'الأدمن خصم منك ')+Math.abs(c.a)+' ج',5)}
  else if(c.t==='nsec'){save.ns=c.ok?'yes':'no';persist();sent='';toast(c.ok?'🕵️ مبروك! الأدمن عيّنك في الأمن الوطني':'🕵️ طلب الأمن الوطني اترفض',7);if(c.ok)addNews('🕵️ تعيين جديد في الأمن الوطني','صدر قرار بتعيين ظابط جديد في القطاع.')}
  else if(c.t==='tp'&&C[c.city]){goTown(c.city,+c.x||0,+c.z||0);toast('الأدمن نقلك عنده 👑',4)}}
 
+/* what stays on the server after I close the game: my application or my membership */
+let offline={},armed=null;
+function arm(){if(!me_)return;const ns=save.ns==='pending'?1:save.ns==='yes'?2:0,key_=ns+'|'+me_.name;if(key_===armed)return;armed=key_;const d=db.ref('players/'+me_.uid).onDisconnect();
+ if(ns)d.set({name:me_.name,ns,rk:isOfficer('police')?rankOf('police').n:'',off:1});else d.remove()}
+
 /* what the others see of me */
 function state(){const p={name:me_.name,car:save.car,col:String(colorOf()),mc:mcKind,jv:job&&job.id==='police'?save.copCar||'box':'',ns:save.ns==='pending'?1:save.ns==='yes'?2:0,rk:isOfficer('police')?rankOf('police').n:'',m:''};
  if(mode==='town'&&town){const f=town.foot;Object.assign(p,{m:'town',city:town.city,x:+town.x.toFixed(1),z:+town.z.toFixed(1),h:+town.h.toFixed(2)})}
  else if(trip&&!trip.arrived&&trip.legs[trip.leg]){let a=0;for(let i=0;i<trip.leg;i++)a+=trip.legs[i].km;const g=trip.legs[trip.leg];Object.assign(p,{m:'road',from:g.from,to:g.to,km:+(trip.done-a).toFixed(3),x:+X.toFixed(1)})}
  return p}
-setInterval(()=>{if(!me_)return;const p=state(),j=JSON.stringify(p),now=Date.now();
+setInterval(()=>{if(!me_)return;arm();const p=state(),j=JSON.stringify(p),now=Date.now();
  if(j!==sent||now-beat>10000){sent=j;beat=now;db.ref('players/'+me_.uid).set(p).catch(()=>{})}},200);
 setInterval(()=>{if(!me_)return;const w={name:me_.name,money:Math.round(save.money),villas:save.villas||[],owned:save.owned||[],study:save.study||{},xp:save.xp||{},shoot:save.shoot||{},cases:save.cases||0,pick:save.pick||{},intel:save.intel||0,ns:save.ns||''},j=JSON.stringify(w);
  if(j!==walletSent){walletSent=j;db.ref('wallet/'+me_.uid).set(w).catch(()=>{})}},2000);
@@ -6256,12 +6263,12 @@ function paintAdmin(){const key_=JSON.stringify(Object.entries(others).map(([id,
  $('plist').replaceChildren(...(rows.length?rows:[el('div','مفيش لعيبة أونلاين دلوقتي.','mut')]))}
 /* applications travel with each player's live state, so no new database rules are needed */
 const answered={},told={};
-function paintNs(){const L=Object.entries(others),ask=L.filter(([id,p])=>p.ns===1&&!(Date.now()-answered[id]<15000)),mem=L.filter(([id,p])=>p.ns===2);
+function paintNs(){const L=Object.entries({...offline,...others}),ask=L.filter(([id,p])=>p.ns===1&&!(Date.now()-answered[id]<15000)),mem=L.filter(([id,p])=>p.ns===2);
  for(const[id,p]of ask)if(!told[id]){told[id]=1;toast('📄 '+p.name+' قدّم طلب للأمن الوطني. افتح 👑 الأدمن',6)}
- const answer=(id,ok,text)=>{answered[id]=Date.now();send(id,{t:'nsec',ok});toast(text,2);paintNs()};
- const row=(id,p,...b)=>{const d=el('div',''),r=el('div','','row');d.append(el('b',p.name+(p.rk?' · '+p.rk:'')),r);r.append(...b);return d};
+ const answer=(id,ok,text)=>{answered[id]=Date.now();send(id,{t:'nsec',ok});if(offline[id]){delete offline[id];db.ref('players/'+id).remove().catch(()=>{})}toast(text,2);paintNs()};
+ const row=(id,p,...b)=>{const d=el('div',''),r=el('div','','row');d.append(el('b',p.name+(p.rk?' · '+p.rk:'')+(p.off?' (مش أونلاين)':'')),r);r.append(...b);return d};
  $('nsList').replaceChildren(...(ask.length||mem.length?[...ask.map(([id,p])=>row(id,p,btn('✅ عيّنه',()=>answer(id,true,'اتعين')),btn('❌ ارفض',()=>answer(id,false,'اترفض')))),
-   ...mem.map(([id,p])=>row(id,p,el('span','عضو في القطاع','mut'),btn('افصله',()=>answer(id,false,'اتفصل'))))]:[el('div','مفيش طلبات دلوقتي. الطلب بيظهر وصاحبه أونلاين.','mut')]))}
+   ...mem.map(([id,p])=>row(id,p,el('span','عضو في القطاع','mut'),btn('افصله',()=>answer(id,false,'اتفصل'))))]:[el('div','مفيش طلبات دلوقتي.','mut')]))}
 function paintBans(b){$('blist').replaceChildren(...Object.entries(b).map(([id,x])=>{const d=el('div','','row');d.append(el('b',String(x.name||id)),btn('فك الحظر',()=>db.ref('bans/'+id).remove()));return d}))}
 $('admBtn').onclick=()=>{$('adm').hidden=false;painted='';paintNs();for(const k in key)key[k]=false;paintAdmin()};
 $('hqBtn').onclick=()=>{$('adm').hidden=true;goHQ()};
