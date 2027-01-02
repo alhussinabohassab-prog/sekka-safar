@@ -97,7 +97,7 @@ select,input{background:#0c1117;border:1px solid var(--line);border-radius:10px;
 #bSiren[aria-pressed=true]{background:#c62a20;color:#fff}
 </style>
 <script>addEventListener('error',e=>{const d=document.createElement('div');d.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#7a1f1f;color:#fff;padding:8px;border-radius:8px;font:12px monospace;direction:ltr';d.textContent='خطأ: '+e.message+' @'+e.lineno;d.onclick=()=>d.remove();document.body.appendChild(d)})</script>
-<script>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(/^\d+$/.test(t)&&+t>1798903722&&!location.search.includes('v='+t))location.replace(location.pathname+'?v='+t)}).catch(()=>{})</script>
+<script>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(/^\d+$/.test(t)&&+t>1798904163&&!location.search.includes('v='+t))location.replace(location.pathname+'?v='+t)}).catch(()=>{})</script>
 </head>
 <body>
 <div id="app">
@@ -4703,7 +4703,7 @@ function work(){
  /* a graduate is never sent back to the college he finished */
  const left=Object.keys(COLLEGE).filter(k=>!grad(COLLEGE[k].force)&&k!=='academy');
  const study=!left.length||grad('army')||grad('police')?[]:[el('h2','🎓 عايز تبقى ظابط؟'),el('div','الدراسة ٤ سنين، والسنة ٥ دقايق وإنت جوه الكلية. من غيرها بتشتغل معاون أمن أو صف ظابط.','mut'),...left.map(k=>btn(COLLEGE[k].e+' '+COLLEGE[k].n+' · '+studyText(k),()=>goPlace(()=>openCollege(k)),'')),btn('🪖 اشتغل صف ظابط في الجيش',goCamp,'')];
- const moi=job?[]:[el('h2','🚓 وزارة الداخلية'),btn('🛡️ قطاع الأمن المركزي',()=>goPlace(openAmf),''),btn('🕵️ الأمن الوطني',()=>goPlace(()=>openRoom(buildNsec(),'nsec')),''),...(grad('police')?[]:[btn('🎓 كلية الشرطة · '+studyText('academy'),()=>goPlace(()=>openCollege('academy')),'')])];
+ const moi=job?[]:[el('h2','🚓 وزارة الداخلية'),btn('🛡️ قطاع الأمن المركزي',()=>goPlace(openAmf),''),btn('🕵️ الأمن الوطني'+(inNsec()?'':save.ns==='pending'?' · طلبك قيد المراجعة':' · بالتعيين'),()=>goNsec(()=>goPlace(()=>openRoom(buildNsec(),'nsec'))),''),...(grad('police')?[]:[btn('🎓 كلية الشرطة · '+studyText('academy'),()=>goPlace(()=>openCollege('academy')),'')])];
  screen('الشغل',...head,...body,...moi,el('div','الشغل بيتعمل جوه المدينة.','mut'),...study,back())}
 /* the rank stays on screen once you have earned it */
 const rankChip=document.createElement('div');rankChip.id='rankChip';rankChip.hidden=true;
@@ -5115,7 +5115,7 @@ function doorHere(){const T=town;if(!T.foot)return null;const i=Math.floor(T.fx/
  const c=blockLocal(p),a=T.fx-c.x,b=T.fz-c.z;
  if(p.k==='pol'&&Math.abs(a)<6&&b>18&&b<24)return{label:'🚪 ادخل القسم',go:()=>{T.doorOut={x:c.x,z:c.z+22,h:0};openRoom(buildStation(),'pol')}};
  if(COLLEGE[p.k]&&Math.abs(a)<6&&b>18&&b<24)return{label:'🚪 ادخل '+COLLEGE[p.k].n,go:()=>{T.doorOut={x:c.x,z:c.z+22,h:0};openCollege(p.k)}};
- if((p.k==='amf'||p.k==='nsec')&&Math.abs(a)<6&&b>18&&b<24)return{label:p.k==='amf'?'🚪 ادخل القطاع':'🚪 ادخل الأمن الوطني',go:()=>{T.doorOut={x:c.x,z:c.z+22,h:0};openRoom(p.k==='amf'?buildAmf():buildNsec(),p.k);if(p.k==='amf')amfDress()}};
+ if((p.k==='amf'||p.k==='nsec')&&Math.abs(a)<6&&b>18&&b<24)return{label:p.k==='amf'?'🚪 ادخل القطاع':'🚪 ادخل الأمن الوطني',go:()=>{const enter=()=>{T.doorOut={x:c.x,z:c.z+22,h:0};openRoom(p.k==='amf'?buildAmf():buildNsec(),p.k);if(p.k==='amf')amfDress()};if(p.k==='nsec')goNsec(enter);else enter()}};
  if(p.k==='court'&&Math.abs(a)<6&&b>18&&b<24)return{label:'🚪 ادخل المحكمة',go:()=>{T.doorOut={x:c.x,z:c.z+22,h:0};openRoom(buildCourt(),'court')}};
  if(p.price&&owned(T.city,p.k)&&Math.abs(a)<3.6&&b>-3.6&&b<2)return{label:p.k==='v3'?'🚪 ادخل القصر':'🚪 ادخل الفيلا',go:()=>{T.doorOut={x:c.x,z:c.z-.8,h:0};enterVilla(p.k,0)}};
  return null}
@@ -5319,6 +5319,14 @@ function buildAmf(){const K=yardKit(),{root,solids,put,floor,sign,man,truck}=K;
   spots:[{x:-3,z:6,r:2.6,label:'📋 المأموريات',go:()=>chat('📋 غرفة العمليات','أهلًا يا '+rankOf('police').n+'. عندنا مأموريتين، الأمن المركزي مبيتحركش غير على التقيل.',[['🔫 تجار السلاح',()=>raid('arms')],['📦 تجار المخدرات',()=>raid('drugs')],['رجوع',()=>chatEnd('تمام.')]])},
    {x:-15,z:-2,r:3,label:'🛡️ اركب المدرعة',go:()=>{exitIndoor();if(mode!=='town')return;if(job)stopJob();save.copCar='apc';persist();startJob('police');toast('ركبت المدرعة. اطلع على البلاغ',4)}},
    {x:0,z:27,r:2.6,label:'🚪 اخرج من القطاع',go:exitIndoor}]}}
+/* national security does not take walk-ins: a police graduate applies and the admin appoints */
+const inNsec=()=>vip||save.ns==='yes';
+let nsecSend=null;
+function goNsec(enter){if(inNsec()){enter();return}
+ $('pclose').click();const end=t=>[[t,()=>chatEnd('تمام.')]];
+ if(!isOfficer('police'))chat('🕵️ الأمن الوطني','القطاع مبيقبلش غير خريجين كلية الشرطة. اتخرج الأول وبعدين قدّم.',end('حاضر'));
+ else if(save.ns==='pending')chat('🕵️ الأمن الوطني','طلبك اتسجل، ومستني قرار الأدمن. هيوصلك إشعار أول ما يتقرر.',end('تمام'));
+ else chat('🕵️ الأمن الوطني',(save.ns==='no'?'طلبك اللي فات اترفض. ':'')+'الانضمام هنا بالتعيين بس. تقدّم طلب، والأدمن هو اللي يقرر.',[['📄 قدّم طلب انضمام',()=>{if(!nsecSend||!nsecSend()){chatEnd('لازم تكون داخل أونلاين عشان الطلب يوصل للأدمن.');return}save.ns='pending';persist();chatEnd('طلبك اتقدّم. هيظهر للأدمن وإنت وهو أونلاين.')}],['مش دلوقتي',()=>chatEnd('تمام.')]])}
 function openAmf(){exitIndoor();openRoom(buildAmf(),'amf');amfDress()}
 function startRaid(k){exitIndoor();openRoom(buildRaid(k),'raid');amfDress(true);gunSet('rifle');toast('أنت قدام '+RAIDS[k].n+'. اتقدم ورا السواتر، ودوس 🔥 للضرب',5)}
 function buildRaid(k){const D=RAIDS[k],K=yardKit(),{root,solids,put,floor,sign,man,truck}=K,V=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -6126,6 +6134,7 @@ $('app').insertAdjacentHTML('beforeend',`
 <div id="adm" class="sheet side" hidden><div class="wrap">
  <div class="row" style="justify-content:space-between"><h2>قائمة الأدمن</h2><button id="admClose">ارجع العب</button></div>
  <div class="row"><input id="ann" maxlength="80" placeholder="رسالة لكل السيرفر"><button id="annBtn">ابعت</button></div>
+ <h3>🕵️ طلبات الأمن الوطني</h3><div id="nsList"></div>
  <div class="row"><button id="allNight">🌙 ليل للكل</button><button id="allDay">☀️ نهار للكل</button><button id="selfMoney">💰 +100,000 ليا</button></div>
  <button id="hqBtn">🏛️ مبنى القيادة</button>
  <h2>👑 الموكب</h2><div class="row" id="mcRow"></div>
@@ -6176,7 +6185,7 @@ const GRAD_GUESTS_BEFORE=1798902749904;
 /* college years, ranks and scores belong to the account: keep the best of the phone and the server */
 function keepProgress(uid,user,w){let o={};try{o=JSON.parse(localStorage.getItem('sekka_on')||'{}')}catch(e){}if(o.uid&&o.uid!==uid)o={};
  for(const k of['study','xp','shoot']){const out_={};for(const src of[save[k],o[k],w[k]])for(const f in src||{})if(Number.isFinite(src[f]))out_[f]=Math.max(out_[f]||0,src[f]);save[k]=out_}
- save.cases=Math.max(0,Number.isFinite(w.cases)?w.cases:o.cases||save.cases||0);if(!save.copCar&&o.copCar)save.copCar=o.copCar;if(!save.lap&&o.lap)save.lap=o.lap;save.uid=uid;save.pick=w.pick||o.pick||save.pick||{};save.intel=Number.isFinite(w.intel)?w.intel:o.intel||save.intel||0;
+ save.cases=Math.max(0,Number.isFinite(w.cases)?w.cases:o.cases||save.cases||0);if(!save.copCar&&o.copCar)save.copCar=o.copCar;if(!save.lap&&o.lap)save.lap=o.lap;save.uid=uid;save.pick=w.pick||o.pick||save.pick||{};save.ns=w.ns||o.ns||save.ns||'';nsecSend=()=>{if(!me_)return false;sent='';return true};save.intel=Number.isFinite(w.intel)?w.intel:o.intel||save.intel||0;
  const born=Date.parse(user.metadata&&user.metadata.creationTime);
  if(user.isAnonymous&&born<GRAD_GUESTS_BEFORE)save.study.army=1200}
 
@@ -6189,7 +6198,7 @@ async function enter(user,name){const uid=user.uid;
  /* the admin has every car unlocked */
  save.all=isAdmin?1:0;fixCar();setCar();paintCards();persist();
  db.ref('.info/connected').on('value',s=>{if(s.val()){db.ref('players/'+uid).onDisconnect().remove();sent=''}});
- db.ref('players').on('value',s=>{others=s.val()||{};delete others[uid];if(!$('adm').hidden)paintAdmin()});
+ db.ref('players').on('value',s=>{others=s.val()||{};delete others[uid];if(isAdmin)paintNs();if(!$('adm').hidden)paintAdmin()});
  db.ref('bans/'+uid).on('value',s=>{if(s.val())out('اتحظرت من السيرفر 🚫')});
  db.ref('cmd/'+uid).on('child_added',s=>{const c=s.val();s.ref.remove();if(c)run(c)});
  let first=true;db.ref('server/ann').on('value',s=>{const a=s.val();if(a&&(!first||Date.now()-a.t<60000))toast('📢 '+String(a.text).slice(0,80),7);first=false});
@@ -6204,16 +6213,17 @@ function out(text){save.all=0;fixCar();setCar();paintCards();vip=false;HQnet=nul
 function goTown(city,x,z){if(mode!=='town'||town.city!==city){trip=null;leaveTown();enterTown(city,null)}else if(town.foot)onFoot(false);for(const i of['mapS','menu','cop'])$(i).hidden=true;paused=false;v=0;town.x=x;town.z=z}
 function run(c){if(c.t==='kick')out('الأدمن طلّعك من السيرفر');
  else if(c.t==='money'&&Number.isFinite(c.a)){save.money=Math.max(0,save.money+c.a);lastNote='من الأدمن';persist();showMoney();toast((c.a>0?'الأدمن ادّاك ':'الأدمن خصم منك ')+Math.abs(c.a)+' ج',5)}
+ else if(c.t==='nsec'){save.ns=c.ok?'yes':'no';persist();sent='';toast(c.ok?'🕵️ مبروك! الأدمن عيّنك في الأمن الوطني':'🕵️ طلب الأمن الوطني اترفض',7);if(c.ok)addNews('🕵️ تعيين جديد في الأمن الوطني','صدر قرار بتعيين ظابط جديد في القطاع.')}
  else if(c.t==='tp'&&C[c.city]){goTown(c.city,+c.x||0,+c.z||0);toast('الأدمن نقلك عنده 👑',4)}}
 
 /* what the others see of me */
-function state(){const p={name:me_.name,car:save.car,col:String(colorOf()),mc:mcKind,jv:job&&job.id==='police'?save.copCar||'box':'',m:''};
+function state(){const p={name:me_.name,car:save.car,col:String(colorOf()),mc:mcKind,jv:job&&job.id==='police'?save.copCar||'box':'',ns:save.ns==='pending'?1:save.ns==='yes'?2:0,rk:isOfficer('police')?rankOf('police').n:'',m:''};
  if(mode==='town'&&town){const f=town.foot;Object.assign(p,{m:'town',city:town.city,x:+town.x.toFixed(1),z:+town.z.toFixed(1),h:+town.h.toFixed(2)})}
  else if(trip&&!trip.arrived&&trip.legs[trip.leg]){let a=0;for(let i=0;i<trip.leg;i++)a+=trip.legs[i].km;const g=trip.legs[trip.leg];Object.assign(p,{m:'road',from:g.from,to:g.to,km:+(trip.done-a).toFixed(3),x:+X.toFixed(1)})}
  return p}
 setInterval(()=>{if(!me_)return;const p=state(),j=JSON.stringify(p),now=Date.now();
  if(j!==sent||now-beat>10000){sent=j;beat=now;db.ref('players/'+me_.uid).set(p).catch(()=>{})}},200);
-setInterval(()=>{if(!me_)return;const w={name:me_.name,money:Math.round(save.money),villas:save.villas||[],owned:save.owned||[],study:save.study||{},xp:save.xp||{},shoot:save.shoot||{},cases:save.cases||0,pick:save.pick||{},intel:save.intel||0},j=JSON.stringify(w);
+setInterval(()=>{if(!me_)return;const w={name:me_.name,money:Math.round(save.money),villas:save.villas||[],owned:save.owned||[],study:save.study||{},xp:save.xp||{},shoot:save.shoot||{},cases:save.cases||0,pick:save.pick||{},intel:save.intel||0,ns:save.ns||''},j=JSON.stringify(w);
  if(j!==walletSent){walletSent=j;db.ref('wallet/'+me_.uid).set(w).catch(()=>{})}},2000);
 
 /* draw the other players' cars with their names */
@@ -6244,8 +6254,16 @@ function paintAdmin(){const key_=JSON.stringify(Object.entries(others).map(([id,
    btn('💰 +10,000',()=>{send(id,{t:'money',a:10000});toast('اتبعت',2)}),btn('➖ 10,000',()=>{send(id,{t:'money',a:-10000});toast('اتخصم',2)}),
    btn('👢 طرد',()=>send(id,{t:'kick'})),btn('🚫 حظر',()=>db.ref('bans/'+id).set({name:p.name}).then(()=>db.ref('players/'+id).remove())));return d});
  $('plist').replaceChildren(...(rows.length?rows:[el('div','مفيش لعيبة أونلاين دلوقتي.','mut')]))}
+/* applications travel with each player's live state, so no new database rules are needed */
+const answered={},told={};
+function paintNs(){const L=Object.entries(others),ask=L.filter(([id,p])=>p.ns===1&&!(Date.now()-answered[id]<15000)),mem=L.filter(([id,p])=>p.ns===2);
+ for(const[id,p]of ask)if(!told[id]){told[id]=1;toast('📄 '+p.name+' قدّم طلب للأمن الوطني. افتح 👑 الأدمن',6)}
+ const answer=(id,ok,text)=>{answered[id]=Date.now();send(id,{t:'nsec',ok});toast(text,2);paintNs()};
+ const row=(id,p,...b)=>{const d=el('div',''),r=el('div','','row');d.append(el('b',p.name+(p.rk?' · '+p.rk:'')),r);r.append(...b);return d};
+ $('nsList').replaceChildren(...(ask.length||mem.length?[...ask.map(([id,p])=>row(id,p,btn('✅ عيّنه',()=>answer(id,true,'اتعين')),btn('❌ ارفض',()=>answer(id,false,'اترفض')))),
+   ...mem.map(([id,p])=>row(id,p,el('span','عضو في القطاع','mut'),btn('افصله',()=>answer(id,false,'اتفصل'))))]:[el('div','مفيش طلبات دلوقتي. الطلب بيظهر وصاحبه أونلاين.','mut')]))}
 function paintBans(b){$('blist').replaceChildren(...Object.entries(b).map(([id,x])=>{const d=el('div','','row');d.append(el('b',String(x.name||id)),btn('فك الحظر',()=>db.ref('bans/'+id).remove()));return d}))}
-$('admBtn').onclick=()=>{$('adm').hidden=false;painted='';for(const k in key)key[k]=false;paintAdmin()};
+$('admBtn').onclick=()=>{$('adm').hidden=false;painted='';paintNs();for(const k in key)key[k]=false;paintAdmin()};
 $('hqBtn').onclick=()=>{$('adm').hidden=true;goHQ()};
 $('admClose').onclick=()=>{$('adm').hidden=true};
 $('annBtn').onclick=()=>{const t=$('ann').value.trim();if(t){db.ref('server/ann').set({text:t,t:Date.now()});$('ann').value=''}};
