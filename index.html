@@ -97,7 +97,7 @@ select,input{background:#0c1117;border:1px solid var(--line);border-radius:10px;
 #bSiren[aria-pressed=true]{background:#c62a20;color:#fff}
 </style>
 <script>addEventListener('error',e=>{const d=document.createElement('div');d.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#7a1f1f;color:#fff;padding:8px;border-radius:8px;font:12px monospace;direction:ltr';d.textContent='خطأ: '+e.message+' @'+e.lineno;d.onclick=()=>d.remove();document.body.appendChild(d)})</script>
-<script>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(/^\d+$/.test(t)&&+t>1798883575&&!location.search.includes('v='+t))location.replace(location.pathname+'?v='+t)}).catch(()=>{})</script>
+<script>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(/^\d+$/.test(t)&&+t>1798902750&&!location.search.includes('v='+t))location.replace(location.pathname+'?v='+t)}).catch(()=>{})</script>
 </head>
 <body>
 <div id="app">
@@ -6059,10 +6059,19 @@ $('gstbtn').onclick=async()=>{const name=myName();if(name===null)return;audio();
   await enter(user,name)}
  catch(e){me_=null;say(e.code==='auth/operation-not-allowed'||e.code==='auth/admin-restricted-operation'?'دخول الضيف لسه متفعّلش على السيرفر.':'الدخول فشل: '+(e.code||e.message))}};
 
+/* guest accounts that already existed on this date were passed out of the military college */
+const GRAD_GUESTS_BEFORE=1798902749904;
+/* college years, ranks and scores belong to the account: keep the best of the phone and the server */
+function keepProgress(uid,user,w){let o={};try{o=JSON.parse(localStorage.getItem('sekka_on')||'{}')}catch(e){}if(o.uid&&o.uid!==uid)o={};
+ for(const k of['study','xp','shoot']){const out_={};for(const src of[save[k],o[k],w[k]])for(const f in src||{})if(Number.isFinite(src[f]))out_[f]=Math.max(out_[f]||0,src[f]);save[k]=out_}
+ save.cases=Math.max(0,Number.isFinite(w.cases)?w.cases:o.cases||save.cases||0);if(!save.copCar&&o.copCar)save.copCar=o.copCar;if(!save.lap&&o.lap)save.lap=o.lap;save.uid=uid;
+ const born=Date.parse(user.metadata&&user.metadata.creationTime);
+ if(user.isAnonymous&&born<GRAD_GUESTS_BEFORE)save.study.army=1200}
+
 async function enter(user,name){const uid=user.uid;
  if((await db.ref('bans/'+uid).once('value')).val()){say('الحساب ده محظور من السيرفر 🚫');return}
  const w=(await db.ref('wallet/'+uid).once('value')).val()||{};
- me_={uid,name};SKEY='sekka_on';save.money=Number.isFinite(w.money)?w.money:250000;save.villas=Object.values(w.villas||{});save.owned=Object.values(w.owned||{});save.tx=[];seen=save.money;metres=0;persist();showMoney();
+ me_={uid,name};keepProgress(uid,user,w);SKEY='sekka_on';save.money=Number.isFinite(w.money)?w.money:250000;save.villas=Object.values(w.villas||{});save.owned=Object.values(w.owned||{});save.tx=[];seen=save.money;metres=0;persist();showMoney();
  /* only the admin is allowed (by the database rules) to read the ban list */
  try{await db.ref('bans').once('value');isAdmin=true}catch(e){isAdmin=false}
  /* the admin has every car unlocked */
@@ -6092,7 +6101,7 @@ function state(){const p={name:me_.name,car:save.car,col:String(colorOf()),mc:mc
  return p}
 setInterval(()=>{if(!me_)return;const p=state(),j=JSON.stringify(p),now=Date.now();
  if(j!==sent||now-beat>10000){sent=j;beat=now;db.ref('players/'+me_.uid).set(p).catch(()=>{})}},200);
-setInterval(()=>{if(!me_)return;const w={name:me_.name,money:Math.round(save.money),villas:save.villas||[],owned:save.owned||[]},j=JSON.stringify(w);
+setInterval(()=>{if(!me_)return;const w={name:me_.name,money:Math.round(save.money),villas:save.villas||[],owned:save.owned||[],study:save.study||{},xp:save.xp||{},shoot:save.shoot||{},cases:save.cases||0},j=JSON.stringify(w);
  if(j!==walletSent){walletSent=j;db.ref('wallet/'+me_.uid).set(w).catch(()=>{})}},2000);
 
 /* draw the other players' cars with their names */
