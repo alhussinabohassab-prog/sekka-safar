@@ -97,7 +97,7 @@ select,input{background:#0c1117;border:1px solid var(--line);border-radius:10px;
 #bSiren[aria-pressed=true]{background:#c62a20;color:#fff}
 </style>
 <script>addEventListener('error',e=>{const d=document.createElement('div');d.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#7a1f1f;color:#fff;padding:8px;border-radius:8px;font:12px monospace;direction:ltr';d.textContent='خطأ: '+e.message+' @'+e.lineno;d.onclick=()=>d.remove();document.body.appendChild(d)})</script>
-<script>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(/^\d+$/.test(t)&&+t>1798883078&&!location.search.includes('v='+t))location.replace(location.pathname+'?v='+t)}).catch(()=>{})</script>
+<script>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(/^\d+$/.test(t)&&+t>1798883575&&!location.search.includes('v='+t))location.replace(location.pathname+'?v='+t)}).catch(()=>{})</script>
 </head>
 <body>
 <div id="app">
@@ -4678,7 +4678,23 @@ function myCars(){const list=CARS.map((k,i)=>({k,i})).filter(x=>x.k.glb).sort((a
   else{const b=btn('🛒 اشتري بـ '+egp(price),()=>buyCar(i),'go');if(save.money<price){b.disabled=true;b.textContent=egp(price)+' · ناقصك '+egp(price-save.money)}d.append(b)}
   return d}),back())}
 function copGarage(){screen('اختار عربيتك يا حضرة الظابط',...Object.entries(COP_CARS).map(([k,c])=>btn(c[0]+(save.copCar===k?' ✅':''),()=>{save.copCar=k;persist();$('pclose').click();startJob('police')},'')),btn('رجوع',work))}
-function work(){screen('الشغل',...(job?[el('div','إنت شغال دلوقتي: '+JOBS[job.id].n),...(job.id==='police'?[btn('🚓 غيّر عربية الشرطة',copGarage,'')]:[]),btn('سيب الشغل وارجع لعربيتك',()=>{stopJob();work()})]:Object.entries(JOBS).map(([id,j])=>btn(j.n+' · '+j.pay+' ج للمهمة',()=>{if(id==='police')return copGarage();$('pclose').click();startJob(id)},''))),el('div','الشغل بيتعمل جوه المدينة.','mut'),...(vip?[el('div','حضرتك ظابط يا فندم، من غير كلية.','mut')]:[el('h2','🎓 عايز تبقى ظابط؟'),el('div','الدراسة ٤ سنين، والسنة ٥ دقايق وإنت جوه الكلية. من غيرها بتشتغل معاون أمن أو صف ظابط.','mut'),...Object.keys(COLLEGE).map(k=>btn(COLLEGE[k].e+' '+COLLEGE[k].n+' · '+studyText(k),()=>goPlace(()=>openCollege(k)),''))]),back())}
+function work(){
+ const grad=f=>isOfficer(f),armyOnly=grad('army')&&!grad('police')&&!vip;
+ const pick=([id,j])=>btn(j.n+' · '+j.pay+' ج للمهمة',()=>{if(id==='police')return copGarage();$('pclose').click();startJob(id)},'');
+ const head=[];
+ for(const f of['army','police'])if(grad(f)){const r=rankOf(f);head.push(el('h2',(f==='army'?'🎖️ ':'👮 ')+r.n+(f==='army'?' بالقوات المسلحة':' شرطة')),el('div','منصبك: '+r.post,'mut'))}
+ if(grad('army'))head.push(btn('🪖 روح كتيبتك',goCamp,'go'));
+ const body=job?[el('div','إنت شغال دلوقتي: '+JOBS[job.id].n),...(job.id==='police'?[btn('🚓 غيّر عربية الشرطة',copGarage,'')]:[]),btn('سيب الشغل وارجع لعربيتك',()=>{stopJob();work()})]
+  :Object.entries(JOBS).filter(([id])=>!(id==='police'&&armyOnly)).map(pick);
+ /* a graduate is never sent back to the college he finished */
+ const left=Object.keys(COLLEGE).filter(k=>!grad(COLLEGE[k].force));
+ const study=!left.length||grad('army')||grad('police')?[]:[el('h2','🎓 عايز تبقى ظابط؟'),el('div','الدراسة ٤ سنين، والسنة ٥ دقايق وإنت جوه الكلية. من غيرها بتشتغل معاون أمن أو صف ظابط.','mut'),...left.map(k=>btn(COLLEGE[k].e+' '+COLLEGE[k].n+' · '+studyText(k),()=>goPlace(()=>openCollege(k)),'')),btn('🪖 اشتغل صف ظابط في الجيش',goCamp,'')];
+ screen('الشغل',...head,...body,el('div','الشغل بيتعمل جوه المدينة.','mut'),...study,back())}
+/* the rank stays on screen once you have earned it */
+const rankChip=document.createElement('div');rankChip.id='rankChip';rankChip.hidden=true;
+rankChip.style.cssText='position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);z-index:3;background:#000c;color:#ffd76a;border:1px solid #c9a227;border-radius:20px;padding:4px 12px;font-size:13px;font-weight:700;white-space:nowrap;pointer-events:none;direction:rtl';
+function paintRank(){const t=['army','police'].filter(f=>isOfficer(f)).map(f=>(f==='army'?'🎖️ ':'👮 ')+rankOf(f).n).join(' · ');if(rankChip.textContent!==t)rankChip.textContent=t;rankChip.hidden=!t||document.documentElement.classList.contains('inwar')||!(mode==='town'||indoor)}
+setTimeout(()=>{$('app').appendChild(rankChip);setInterval(paintRank,700)},0);
 function estate(msg){if(mode!=='town'){screen('العقار',el('div','الفلل بتتشاف وتتشترى وإنت جوه المدينة. أول ما توصل، افتح العقار.','mut'),back());return}
  const c=town.city,cards=PLACES.filter(p=>p.price).map(p=>{const d=el('div','');d.style.cssText='border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:4px';
   d.append(el('b',p.n),el('div',p.d,'mut'),el('div',owned(c,p.k)?'✅ ملكك':p.price.toLocaleString('en')+' جنيه'));
