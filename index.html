@@ -97,7 +97,7 @@ select,input{background:#0c1117;border:1px solid var(--line);border-radius:10px;
 #bSiren[aria-pressed=true]{background:#c62a20;color:#fff}
 </style>
 <script>addEventListener('error',e=>{const d=document.createElement('div');d.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#7a1f1f;color:#fff;padding:8px;border-radius:8px;font:12px monospace;direction:ltr';d.textContent='خطأ: '+e.message+' @'+e.lineno;d.onclick=()=>d.remove();document.body.appendChild(d)})</script>
-<script>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(/^\d+$/.test(t)&&+t>1798902750&&!location.search.includes('v='+t))location.replace(location.pathname+'?v='+t)}).catch(()=>{})</script>
+<script>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(/^\d+$/.test(t)&&+t>1798903722&&!location.search.includes('v='+t))location.replace(location.pathname+'?v='+t)}).catch(()=>{})</script>
 </head>
 <body>
 <div id="app">
@@ -136,7 +136,7 @@ select,input{background:#0c1117;border:1px solid var(--line);border-radius:10px;
 <div id="joy" aria-label="عصا المشي" hidden><i></i></div>
 <div id="rush"></div>
 <div id="bigS" class="sheet side" hidden><div class="wrap"><div class="mhead"><h2>خريطة الشوارع</h2><button class="xbtn" id="bigX" aria-label="اقفل الخريطة">✕</button></div><canvas id="big" width="640" height="760" style="width:100%;height:auto;border-radius:12px"></canvas>
-<div class="mut">م المستشفى · ش الشرطة · ط المطافي · ح الحربية · ك الشرطة · ع المحكمة · ب البنوك · ف الفلل</div><div class="row"><button class="go" id="bigClose">رجوع للسواقة</button><button id="bigEg">خريطة المحافظات</button></div></div></div>
+<div class="mut">م المستشفى · ش الشرطة · ط المطافي · ح الحربية · ك الشرطة · ع المحكمة · أ الأمن المركزي · و الأمن الوطني · ب البنوك · ف الفلل</div><div class="row"><button class="go" id="bigClose">رجوع للسواقة</button><button id="bigEg">خريطة المحافظات</button></div></div></div>
 <div id="phone" hidden><div id="screen"><div class="row" style="justify-content:space-between"><b id="ptitle">الموبايل</b><button id="pclose">✕</button></div><div id="pbody"></div></div></div>
 <div id="cop" class="sheet side" hidden><div class="wrap">
  <h2>👮 الكمين</h2><div id="log" aria-live="polite"></div><div class="row" id="opts"></div>
@@ -4199,7 +4199,18 @@ function policeBox(){const g=new THREE.Group(),navy=new THREE.MeshPhongMaterial(
  box(1.64,.07,.4,chrome,0,2.2,-.25,g);
  g.userData.l=g.userData.lamps=[[-.42,0xff1a1a],[.42,0x1a55ff]].map(([x,c])=>{const m=new THREE.MeshBasicMaterial({color:c}),l=box(.66,.17,.34,m,x,2.32,-.25,g);return l});box(.14,.16,.3,chrome,0,2.31,-.25,g);return g}
 /* what an officer can drive */
-const COP_CARS={box:['🚓 بوكس الشرطة',()=>policeBox()],bike:['🏍️ موتوسيكل شرطة',()=>{const g=bike();g.userData.bike=1;return g}],pickup:['🛻 هايلوكس شرطة',()=>pickup()],hilux:['🛻 هايلوكس عادية',()=>{const k=CARS.find(c=>c.glb==='hilux');return makeCar(k,k.col)}],own:['🚗 عربيتي الخاصة',()=>makeCar(CARS[save.car],colorOf())]};
+/* central security's armoured carrier */
+function amfTruck(){const g=new THREE.Group(),ph=(c,n)=>new THREE.MeshPhongMaterial({color:c,shininess:n,specular:n>40?0x777777:0x222222}),body=ph(0x11141c,50),dk=ph(0x07080a,20),glass=ph(0x1d2a36,160),steel=ph(0x3a3f47,70);
+ prof([[-2.9,.75],[-2.9,1.45],[-2.3,1.65],[-1.75,2.55],[2.75,2.55],[2.9,2.3],[2.9,.75]],2.3,body,g);
+ for(const sx of[-1.16,1.16]){box(.04,.5,.85,glass,sx,2.05,-1.15,g);for(const z of[.1,1,1.9]){box(.04,.34,.55,glass,sx,2.15,z,g);box(.06,.08,.62,steel,sx,2.36,z,g)}
+  const t=new THREE.Mesh(new THREE.PlaneGeometry(3.4,.52),new THREE.MeshBasicMaterial({map:label('الأمن المركزي',640,100,'#11141c'),transparent:true}));t.position.set(sx*1.02,1.35,.75);t.rotation.y=Math.sign(sx)*Math.PI/2;g.add(t);
+  for(const z of[-1.9,1.75]){const w=cyl(.56,.42,0x0c0c0d,sx*.93,.56,z,g,18);w.rotation.z=Math.PI/2;const h=cyl(.24,.44,0x50545c,sx*.93,.56,z,g,10);h.rotation.z=Math.PI/2;box(.2,.16,1.35,dk,sx,1.16,z,g)}}
+ for(const sx of[-.55,.55]){const q=box(.9,.5,.05,glass,sx,2.18,-2.03,g);q.rotation.x=.5}
+ box(2.35,.2,.14,steel,0,.95,-2.98,g);for(let x=-.8;x<=.8;x+=.4)box(.06,.55,.06,steel,x,1.15,-3,g);for(const x of[-.85,.85])box(.28,.16,.06,new THREE.MeshBasicMaterial({color:0xfff3c0}),x,1.35,-2.93,g);
+ cyl(.5,.28,0x161a24,0,2.72,.5,g,14);const br=cyl(.055,1.1,0x07080a,0,2.8,-.1,g,8);br.rotation.x=Math.PI/2;
+ g.userData.l=g.userData.lamps=[[-.4,0xff1a1a],[.4,0x1a55ff]].map(([x,c])=>box(.6,.16,.3,new THREE.MeshBasicMaterial({color:c}),x,2.66,-1.4,g));
+ box(1.4,1.5,.06,dk,0,1.6,2.92,g);return g}
+const COP_CARS={apc:['🛡️ مدرعة الأمن المركزي',()=>amfTruck()],box:['🚓 بوكس الشرطة',()=>policeBox()],bike:['🏍️ موتوسيكل شرطة',()=>{const g=bike();g.userData.bike=1;return g}],pickup:['🛻 هايلوكس شرطة',()=>pickup()],hilux:['🛻 هايلوكس عادية',()=>{const k=CARS.find(c=>c.glb==='hilux');return makeCar(k,k.col)}],own:['🚗 عربيتي الخاصة',()=>makeCar(CARS[save.car],colorOf())]};
 /* traffic */
 const COLS=[0xffffff,0x9aa0a6,0xb3261e,0x1c1c1c,0x2657a8,0xd9d4c5];
 function vehicle(){const r=Math.random();if(r<.18){const g=new THREE.Group();box(2.4,2.4,6,0x8d6e63,0,1.9,1,g);box(2.3,2,1.8,0x2f6f4f,0,1.5,-3,g);for(const z of[-3,0,3])box(2.5,.8,.8,0x111111,0,.4,z,g);return g}
@@ -4497,6 +4508,7 @@ const tcars=Array.from({length:24},(_,i)=>{const g=i<2?pickup():i<7?policeBox():
 const snap=v=>Math.round(v/G)*G;
 const PLACES=[{k:'hosp',n:'🏥 المستشفى',i:1,j:-1,col:0xf2f4f4,mm:'#d9483b',ch:'م'},{k:'pol',n:'👮 قسم الشرطة',i:-2,j:-1,col:0x2a4a86,mm:'#1f5fd0',ch:'ش'},{k:'fire',n:'🚒 المطافي',i:-3,j:-1,col:0xb8332a,mm:'#e8781c',ch:'ط'},{k:'bank',n:'🏦 مجمع البنوك',i:2,j:-1,col:0xc9b48a,mm:'#0f8a57',ch:'ب'},
  {k:'army',n:'🎖️ الكلية الحربية',i:-2,j:-2,col:0x5d6b3f,mm:'#4b5a24',ch:'ح'},{k:'academy',n:'🎓 كلية الشرطة',i:1,j:-2,col:0x24406e,mm:'#123a8c',ch:'ك'},{k:'court',n:'⚖️ المحكمة',i:2,j:-2,col:0xd8cfb8,mm:'#8a6a2a',ch:'ع'},
+ {k:'amf',n:'🛡️ قطاع الأمن المركزي',i:-3,j:-2,col:0x232833,mm:'#111418',ch:'أ'},{k:'nsec',n:'🕵️ الأمن الوطني',i:3,j:-1,col:0x6d6558,mm:'#5b4636',ch:'و'},
  {k:'v1',n:'🏡 فيلا الجنينة',i:1,j:0,col:0xe9d8b4,mm:'#8b4fc0',ch:'ف',price:120000,d:'دورين وجنينة صغيرة'},
  {k:'v2',n:'🏊 فيلا البسين',i:-2,j:0,col:0xf3f1ea,mm:'#8b4fc0',ch:'ف',price:220000,d:'دورين وحمام سباحة'},
  {k:'v3',n:'🏰 القصر',i:1,j:1,col:0xd9c3a0,mm:'#8b4fc0',ch:'ف',price:600000,d:'تلات أدوار وأعمدة وبسين'}];
@@ -4519,12 +4531,14 @@ for(const p of PLACES){p.x=p.i*G+G/2;p.z=(p.j+1)*G;const g=new THREE.Group();g.p
  if(p.k==='bank'){[['بنك النيل',-15,26,'#1f4f8f'],['بنك الدلتا',0,34,'#0f6b45'],['فلوسي باي',15,22,'#5b2a86']].forEach(([n,x,h,c])=>{box(13,h,14,0x8fb3c9,x,h/2,-6,g);for(let y=4;y<h;y+=4)box(13.2,.35,14.2,0xe8e2d0,x,y,-6,g);const t=new THREE.Mesh(new THREE.PlaneGeometry(12,3.6),new THREE.MeshBasicMaterial({map:label(n,420,130,c)}));t.position.set(x,h-2.5,1.3);g.add(t)});for(let x=-20;x<=20;x+=5)cyl(.6,8,0xf1ead8,x,4,19.5,g,12)}
  if(p.k==='court'){for(let x=-20;x<=20;x+=5)cyl(.7,12,0xf1ead8,x,6,20,g,12);box(44,1.4,4,0xf1ead8,0,12.6,20,g);box(30,2.4,3,0xe6dcc2,0,14.4,19.5,g)}
  if(p.k==='army'||p.k==='academy'){for(const x of[-19,19]){cyl(.15,12,0x999999,x,6,24,g,8);[0xce1126,0xf4f4f4,0x111111].forEach((c,i)=>box(4,.8,.08,c,x+2.1,11.4-i*.8,24,g))}}
+ if(p.k==='amf')for(const x of[-14,14]){const b=amfTruck();b.position.set(x,0,25);b.rotation.y=x<0?-Math.PI/2:Math.PI/2;g.add(b)}
  if(p.k==='hosp'){box(2,7,.3,0xd12b22,19,9,18.3,g);box(7,2,.3,0xd12b22,19,9,18.3,g)}tsc.add(g)}
 tiles.forEach(g=>g.children.forEach(m=>{if(m.geometry.parameters&&m.geometry.parameters.width===17)m.userData.b=1}));
 function ambulance(){const g=new THREE.Group();box(2.1,1.9,3.6,0xf7f7f7,0,1.55,.7,g);box(2.05,1.3,1.6,0xf7f7f7,0,1.25,-1.9,g);box(2.08,.55,.9,0x1a2a36,0,1.65,-2.2,g);box(2.13,.22,5.2,0xd12b22,0,1.05,-.2,g);
  for(const sx of[-1.07,1.07]){box(.03,.8,.24,0xd12b22,sx,1.85,.8,g);box(.03,.24,.8,0xd12b22,sx,1.85,.8,g)}box(1.2,.18,.3,new THREE.MeshBasicMaterial({color:0xff2020}),0,2.25,-1.6,g);box(1.5,.6,.04,0x1a2a36,0,2,2.52,g);box(.22,.7,.04,0xd12b22,0,1.3,2.52,g);box(.7,.22,.04,0xd12b22,0,1.3,2.53,g);for(const x of[-.85,.85])box(.2,.45,.05,new THREE.MeshBasicMaterial({color:0xc4141b}),x,1.1,2.52,g);for(const z of[-1.8,1.6])for(const x of[-.95,.95]){const w=cyl(.42,.32,0x141414,x,.42,z,g,16);w.rotation.z=Math.PI/2}return g}
 function fireTruck(){const g=new THREE.Group();box(2.3,1.7,4.4,0xc62a20,0,1.6,1,g);box(2.3,2,1.9,0xc62a20,0,1.7,-2.2,g);box(2.33,.7,.9,0x1a2a36,0,2.2,-2.7,g);box(.9,.18,5,0xc8ccd0,0,2.65,.8,g);for(const z of[-2.3,.8,2.4])for(const x of[-1.05,1.05]){const w=cyl(.55,.38,0x141414,x,.55,z,g,16);w.rotation.z=Math.PI/2}return g}
 const JOBS={police:{get n(){return '👮 '+rankOf('police').n+' شرطة'},car:()=>(COP_CARS[save.copCar]||COP_CARS.box)[1](),base:'pol',get pay(){return isOfficer('police')?3000:1800},a:'بلاغ سرقة! روح للنقطة البنفسجي، وانزل اقبض على أبو تيشيرت أحمر',b:'قبضت على المشتبه فيه. رجّعه على القسم'},
+ nsec:{n:'🕵️ ظابط أمن وطني',car:()=>makeCar(CARS[save.car],'#15171c'),base:'nsec',pay:4000,hidden:1,a:'تحريات: روح راقب المكان المشتبه فيه (النقطة البنفسجي)',b:'جمعت المعلومات. ارجع على الأمن الوطني واكتب التقرير'},
  doctor:{n:'🩺 دكتور',car:()=>ambulance(),base:'hosp',pay:3500,a:'حالة طارئة! روح للمريض (النقطة البنفسجي)',b:'المريض معاك. ارجع بيه على المستشفى'},
  fire:{n:'🚒 مطافي (تبع الشرطة)',car:()=>fireTruck(),base:'fire',pay:3200,a:'حريقة! روح لمكانها (النقطة البنفسجي)',b:'طفيت الحريقة. ارجع على المطافي'}};
 const randSpot=()=>({x:((Math.random()*6|0)-3)*G+G/2,z:((Math.random()*5|0)-1)*G});
@@ -4533,7 +4547,7 @@ function startJob(id){if(mode==='town'&&town.foot)onFoot(false);if(mode!=='town'
  job={id};cur.remove(me);me=JOBS[id].car();cur.add(me);inside=false;$('bCam').textContent='🎥';$('speed').style.opacity=1;town.gate=null;gate.visible=false;newMission();return true}
 function stopJob(){thief.visible=false;if(!job)return;job=null;setCar();if(mode==='town'){}}
 function jobTick(){if(!job||needArrest())return;const t=target();if(Math.hypot(town.x-t.x,town.z-t.z)>9)return;
- if(job.step===0){job.step=1;toast(JOBS[job.id].b,5)}else{const p=JOBS[job.id].pay;if(job.id==='police'){save.cases=(save.cases||0)+1;addXP('police',15)}save.money+=p;persist();newMission();toast('خلصت المهمة! +'+p+' ج. في بلاغ جديد',5)}}
+ if(job.step===0){job.step=1;toast(JOBS[job.id].b,5)}else{const p=JOBS[job.id].pay;if(job.id==='police'){save.cases=(save.cases||0)+1;addXP('police',15)}if(job.id==='nsec'){save.intel=(save.intel||0)+1;addXP('police',20)}save.money+=p;persist();newMission();toast('خلصت المهمة! +'+p+' ج. في بلاغ جديد',5)}}
 function target(){if(!job)return town.nav||town.gate;return job.step===0?job.pt:PLACES.find(p=>p.k===JOBS[job.id].base)}
 function spawn(c,p){c.ax=Math.random()*2|0;c.dir=Math.random()<.5?1:-1;const along=c.ax?p.z:p.x,across=c.ax?p.x:p.z;c.line=snap(across)+(Math.floor(Math.random()*3)-1)*G;c.p=along+(Math.random()<.5?-1:1)*(25+Math.random()*150);c.v=7+Math.random()*6}
 const parked=Array.from({length:14},()=>{const g=makeCar(CARS[Math.random()*5|0],COLS[Math.random()*6|0]);tsc.add(g);return{g,x:0,z:0,set:false}});
@@ -4685,11 +4699,12 @@ function work(){
  for(const f of['army','police'])if(grad(f)){const r=rankOf(f);head.push(el('h2',(f==='army'?'🎖️ ':'👮 ')+r.n+(f==='army'?' بالقوات المسلحة':' شرطة')),el('div','منصبك: '+r.post,'mut'))}
  if(grad('army'))head.push(btn('🪖 روح كتيبتك',goCamp,'go'));
  const body=job?[el('div','إنت شغال دلوقتي: '+JOBS[job.id].n),...(job.id==='police'?[btn('🚓 غيّر عربية الشرطة',copGarage,'')]:[]),btn('سيب الشغل وارجع لعربيتك',()=>{stopJob();work()})]
-  :Object.entries(JOBS).filter(([id])=>!(id==='police'&&armyOnly)).map(pick);
+  :Object.entries(JOBS).filter(([id,j])=>!j.hidden&&!(id==='police'&&armyOnly)).map(pick);
  /* a graduate is never sent back to the college he finished */
- const left=Object.keys(COLLEGE).filter(k=>!grad(COLLEGE[k].force));
+ const left=Object.keys(COLLEGE).filter(k=>!grad(COLLEGE[k].force)&&k!=='academy');
  const study=!left.length||grad('army')||grad('police')?[]:[el('h2','🎓 عايز تبقى ظابط؟'),el('div','الدراسة ٤ سنين، والسنة ٥ دقايق وإنت جوه الكلية. من غيرها بتشتغل معاون أمن أو صف ظابط.','mut'),...left.map(k=>btn(COLLEGE[k].e+' '+COLLEGE[k].n+' · '+studyText(k),()=>goPlace(()=>openCollege(k)),'')),btn('🪖 اشتغل صف ظابط في الجيش',goCamp,'')];
- screen('الشغل',...head,...body,el('div','الشغل بيتعمل جوه المدينة.','mut'),...study,back())}
+ const moi=job?[]:[el('h2','🚓 وزارة الداخلية'),btn('🛡️ قطاع الأمن المركزي',()=>goPlace(openAmf),''),btn('🕵️ الأمن الوطني',()=>goPlace(()=>openRoom(buildNsec(),'nsec')),''),...(grad('police')?[]:[btn('🎓 كلية الشرطة · '+studyText('academy'),()=>goPlace(()=>openCollege('academy')),'')])];
+ screen('الشغل',...head,...body,...moi,el('div','الشغل بيتعمل جوه المدينة.','mut'),...study,back())}
 /* the rank stays on screen once you have earned it */
 const rankChip=document.createElement('div');rankChip.id='rankChip';rankChip.hidden=true;
 rankChip.style.cssText='position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);z-index:3;background:#000c;color:#ffd76a;border:1px solid #c9a227;border-radius:20px;padding:4px 12px;font-size:13px;font-weight:700;white-space:nowrap;pointer-events:none;direction:rtl';
@@ -5100,6 +5115,7 @@ function doorHere(){const T=town;if(!T.foot)return null;const i=Math.floor(T.fx/
  const c=blockLocal(p),a=T.fx-c.x,b=T.fz-c.z;
  if(p.k==='pol'&&Math.abs(a)<6&&b>18&&b<24)return{label:'🚪 ادخل القسم',go:()=>{T.doorOut={x:c.x,z:c.z+22,h:0};openRoom(buildStation(),'pol')}};
  if(COLLEGE[p.k]&&Math.abs(a)<6&&b>18&&b<24)return{label:'🚪 ادخل '+COLLEGE[p.k].n,go:()=>{T.doorOut={x:c.x,z:c.z+22,h:0};openCollege(p.k)}};
+ if((p.k==='amf'||p.k==='nsec')&&Math.abs(a)<6&&b>18&&b<24)return{label:p.k==='amf'?'🚪 ادخل القطاع':'🚪 ادخل الأمن الوطني',go:()=>{T.doorOut={x:c.x,z:c.z+22,h:0};openRoom(p.k==='amf'?buildAmf():buildNsec(),p.k);if(p.k==='amf')amfDress()}};
  if(p.k==='court'&&Math.abs(a)<6&&b>18&&b<24)return{label:'🚪 ادخل المحكمة',go:()=>{T.doorOut={x:c.x,z:c.z+22,h:0};openRoom(buildCourt(),'court')}};
  if(p.price&&owned(T.city,p.k)&&Math.abs(a)<3.6&&b>-3.6&&b<2)return{label:p.k==='v3'?'🚪 ادخل القصر':'🚪 ادخل الفيلا',go:()=>{T.doorOut={x:c.x,z:c.z-.8,h:0};enterVilla(p.k,0)}};
  return null}
@@ -5139,10 +5155,10 @@ const OFF_POLICE=[['ملازم','ظابط نقطة',0,1],['ملازم أول','�
 const NCO_ARMY=[['عريف','حكمدار جماعة',0,1],['رقيب','قائد جماعة',40,2],['رقيب أول','رقيب الفصيلة',120,3],['مساعد','صول السرية',250,3,0,1],['مساعد أول','صول الكتيبة',420,3,1,1]];
 const NCO_POLICE=[['معاون أمن','خدمة القسم',0,1],['عريف شرطة','دورية',40,2],['رقيب شرطة','حكمدار دورية',120,3],['رقيب أول شرطة','حكمدار كمين',250,3,0,1],['أمين شرطة','أمين القسم',420,3,1,1]];
 const xpOf=force=>(save.xp&&save.xp[force])||0;
-function rankOf(force){const officer=isOfficer(force),list=officer?(force==='army'?OFF_ARMY:OFF_POLICE):(force==='army'?NCO_ARMY:NCO_POLICE);let i=0;if(vip)i=list.length-1;else while(i+1<list.length&&xpOf(force)>=list[i+1][2])i++;const r=list[i];return{n:r[0],post:r[1],i,officer,stars:r[3]||0,eagle:r[4]||0,swords:r[5]||0,next:list[i+1],list}}
+function rankOf(force){const pk=vip&&save.pick&&save.pick[force],officer=pk?!pk.nco:isOfficer(force),list=officer?(force==='army'?OFF_ARMY:OFF_POLICE):(force==='army'?NCO_ARMY:NCO_POLICE);let i=0;if(vip)i=pk?Math.min(pk.i,list.length-1):list.length-1;else while(i+1<list.length&&xpOf(force)>=list[i+1][2])i++;const r=list[i];return{n:r[0],post:r[1],i,officer,stars:r[3]||0,eagle:r[4]||0,swords:r[5]||0,next:list[i+1],list}}
 const titleOf=force=>{const r=rankOf(force);return r.n+' · '+r.post};
 function addXP(force,n){if(!n)return;const was=rankOf(force).i;(save.xp=save.xp||{})[force]=xpOf(force)+n;persist();const r=rankOf(force);
- if(r.i>was){toast('🎖️ ترقية! بقيت '+r.n+' ('+r.post+')',6);addNews('🎖️ حركة ترقيات '+(force==='army'?'في القوات المسلحة':'في الشرطة'),'ترقية جديدة لرتبة '+r.n+'.');if(worn){undress();dress()}copLook(false)}}
+ if(r.i>was){toast('🎖️ ترقية! بقيت '+r.n+' ('+r.post+')',6);addNews('🎖️ حركة ترقيات '+(force==='army'?'في القوات المسلحة':'في الشرطة'),'ترقية جديدة لرتبة '+r.n+'.');redress()}}
 /* only a colonel's grade or higher (or the commander) gives the orders in battle */
 const commands=()=>vip||(isOfficer('army')&&rankOf('army').i>=4);
 /* rank badges on a shoulder (officers) or stripes on the sleeves (ranks below) */
@@ -5150,7 +5166,8 @@ function insignia(kit,force,gold,y){const r=rankOf(force),m=mat(gold);for(const 
  if(r.officer){let z=-.075;const put_=(w,d)=>{box(w,.022,d,m,sx*.27,y,z,kit);z+=.052};if(r.swords){box(.11,.018,.018,m,sx*.27,y,z,kit).rotation.y=.6;box(.11,.018,.018,m,sx*.27,y,z,kit).rotation.y=-.6;z+=.06}if(r.eagle){put_(.075,.05);box(.12,.018,.018,m,sx*.27,y,z-.052,kit)}for(let i=0;i<r.stars;i++)put_(.036,.036)}
  else{for(let i=0;i<r.stars;i++)box(.02,.032,.13,m,sx*.415,1.31-i*.062,0,kit);if(r.swords)box(.02,.06,.14,m,sx*.415,1.37,0,kit);if(r.eagle)box(.02,.05,.06,m,sx*.415,1.43,0,kit)}}}
 function ranksApp(){const card=force=>{const r=rankOf(force),d=el('div','');d.style.cssText='border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:4px';
-  d.append(el('b',(force==='army'?'🎖️ الجيش: ':'👮 الشرطة: ')+r.n),el('div','المنصب: '+r.post),el('div',vip?'أعلى رتبة (الأدمن)':r.next?'نقاط الخدمة '+xpOf(force)+' من '+r.next[2]+' للترقية لـ '+r.next[0]:'وصلت لأعلى رتبة 👑','mut'),el('div',(r.officer?'رتب الظباط: ':'رتب صف الظباط: ')+r.list.map(x=>x[0]===r.n?'【'+x[0]+'】':x[0]).join(' ← '),'mut'));return d};
+  d.append(el('b',(force==='army'?'🎖️ الجيش: ':'👮 الشرطة: ')+r.n),el('div','المنصب: '+r.post),el('div',vip?'إنت الأدمن: اختار الرتبة اللي تعجبك من تحت':r.next?'نقاط الخدمة '+xpOf(force)+' من '+r.next[2]+' للترقية لـ '+r.next[0]:'وصلت لأعلى رتبة 👑','mut'),el('div',(r.officer?'رتب الظباط: ':'رتب صف الظباط: ')+r.list.map(x=>x[0]===r.n?'【'+x[0]+'】':x[0]).join(' ← '),'mut'));if(vip)for(const[nco,list]of[[0,force==='army'?OFF_ARMY:OFF_POLICE],[1,force==='army'?NCO_ARMY:NCO_POLICE]]){const row=el('div','');row.style.cssText='display:flex;flex-wrap:wrap;gap:4px';
+    list.forEach((x,i)=>{const b=btn(x[0],()=>{(save.pick=save.pick||{})[force]={i,nco};persist();redress();paintRank();ranksApp()},r.n===x[0]?'go':'');b.style.cssText='padding:5px 9px;font-size:12px;width:auto';row.append(b)});d.append(row)}return d};
  screen('رتبتي',card('army'),card('police'),el('div','نقاط الخدمة بتيجي من: مهمات الشرطة والمحكمة، كسب الحرب، طابور المعسكر، وتدريبات الكلية. من مقدم وطالع في الجيش إنت اللي بتوجّه الحرب.','mut'),back())}
 function isOfficer(force){return vip||studied(force==='army'?'army':'academy')>=GRAD}
 const mmss=t=>(t/60|0)+':'+String((t%60)|0).padStart(2,'0');
@@ -5258,6 +5275,100 @@ function buildCourt(){const R=room({w:24,d:18,wall:0xe9dfc8}),{F,put,B,Cy,floorP
  R.start={x:0,z:7};R.spots=[{x:0,z:-3.2,r:2.4,label:'⚖️ كلّم القاضي',go:judge},{x:0,z:8.2,r:1.8,label:'🚪 اخرج من المحكمة',go:exitIndoor}];return R}
 function judge(){const n=save.cases||0;chat('⚖️ المحكمة',n?'محكمة! عندك '+n+' قضية لمتهمين إنت قبضت عليهم. تحب تشهد؟':'محكمة! مفيش قضايا باسمك دلوقتي. اقبض على متهم ورجّعه القسم، وبعدين تعالى اشهد عليه.',
  n?[['أيوه، أشهد',()=>{const v=['حبس سنة مع الشغل','حبس ٦ شهور وغرامة ٥ آلاف جنيه','السجن ٣ سنين','غرامة ١٠ آلاف جنيه'][Math.random()*4|0];save.cases=n-1;save.money+=500;addXP('police',5);persist();$('money').textContent='💰'+save.money+' ج';chatEnd('بعد سماع الشهادة، حكمت المحكمة على المتهم: '+v+'. وصرفنا لك ٥٠٠ ج بدل شهادة. رفعت الجلسة.')}],['بعدين',()=>chatEnd('تتأجل الجلسة.')]]:[['حاضر',()=>chatEnd('تفضل.')]])}
+
+/* ---------- the ministry of interior: central security, national security, raids ---------- */
+/* central security's fatigues: dark camouflage, a field cap of the same cloth and a badge on each sleeve */
+const amfCloth=()=>IM.amf||(IM.amf=camoMat('#3d3634',['#1d1b1e','#584a4a','#2a2629']));
+function amfPatch(kind){const K='amfp'+kind;if(!IM[K]){const t=tex(128,128,x=>{x.clearRect(0,0,128,128);x.textAlign='center';x.textBaseline='middle';x.direction='rtl';
+   if(kind){x.fillStyle='#e0b928';x.beginPath();x.moveTo(20,14);x.lineTo(108,14);x.lineTo(104,80);x.lineTo(64,122);x.lineTo(24,80);x.fill();['#ce1126','#f4f4f4','#111111'].forEach((c,i)=>{x.fillStyle=c;x.fillRect(22,18+i*10,84,10)});x.fillStyle='#1a1a1a';x.font='900 30px Cairo,Tahoma';x.fillText('الشرطة',64,72)}
+   else{x.fillStyle='#a3141c';x.fillRect(22,0,84,34);x.fillStyle='#fff';x.font='700 17px Cairo,Tahoma';x.fillText('الأمن المركزي',64,18);x.fillStyle='#e0b928';x.beginPath();x.arc(64,80,47,0,7);x.fill();x.fillStyle='#131313';x.beginPath();x.arc(64,80,37,0,7);x.fill();x.fillStyle='#e0b928';x.beginPath();x.moveTo(30,68);x.quadraticCurveTo(52,70,64,84);x.quadraticCurveTo(76,70,98,68);x.quadraticCurveTo(84,90,70,94);x.lineTo(64,108);x.lineTo(58,94);x.quadraticCurveTo(44,90,30,68);x.fill();x.beginPath();x.arc(64,76,7,0,7);x.fill()}});IM[K]=new THREE.MeshBasicMaterial({map:t,transparent:true})}return IM[K]}
+/* badges on the sleeves, a pocket or two and the field cap or a helmet */
+function amfKit(g,arms,helmet){const u=amfCloth(),added=[];
+ arms.forEach((a,i)=>{const m=new THREE.Mesh(pg_('amfpg',()=>new THREE.PlaneGeometry(.15,.17)),amfPatch(i?1:0));m.position.set(i?.096:-.096,-.15,0);m.rotation.y=i?Math.PI/2:-Math.PI/2;a.add(m);added.push(m);const sl=new THREE.Mesh(pg_('amfsl',()=>new THREE.CylinderGeometry(.075,.062,.34,9)),u);sl.position.y=-.46;a.add(sl);added.push(sl)});
+ const add=o=>{g.add(o);added.push(o);return o},dk=mat(0x141215);
+ if(helmet){const h=add(new THREE.Mesh(pg_('amfh',()=>new THREE.SphereGeometry(.22,14,8,0,Math.PI*2,0,Math.PI/2)),u));h.position.y=1.86;add(box(.42,.4,.34,0x131215,0,1.27,0,g))}
+ else{const c=add(new THREE.Mesh(pg_('amfcap',()=>new THREE.CylinderGeometry(.18,.19,.12,14)),u));c.position.y=1.98;const v=add(new THREE.Mesh(pg_('amfpeak',()=>new THREE.BoxGeometry(.22,.025,.14)),u));v.position.set(0,1.935,-.2)}
+ for(const x of[-.13,.13])add(box(.14,.1,.012,dk,x,1.33,-.185,g));add(box(.46,.08,.34,0x2b2118,0,.95,0,g));for(const x of[-.13,.13])add(box(.19,.22,.34,0x0d0c0e,x,.11,-.04,g));return added}
+function amfMan(helmet){const g=person(0x123456,null),u=amfCloth();g.traverse(o=>{if(!o.isMesh||!o.material.color)return;const c=o.material.color.getHex();if(c===0x123456||c===0x2a3a52)o.material=u});amfKit(g,g.userData.arms,helmet);return g}
+function amfDress(helmet){if(worn)return;copLook(false);const u=amfCloth(),swap=[],hide=[],kit=new THREE.Group(),kneel=new THREE.Group();
+ hero.traverse(o=>{if(!o.isMesh||!o.material.color)return;const c=o.material.color.getHex();if(c===0x1f3f8f||c===0x2a3a52){swap.push([o,o.material]);o.material=u}else if(c===0x14181d){hide.push(o);o.visible=false}});
+ hero.add(kit);const extra=amfKit(kit,hero.userData.arms,helmet);insignia(kit,'police',0xf2c53d,1.62);kit.add(kneel);kneel.visible=false;worn={swap,hide,kit,kneel,extra,again:()=>amfDress(helmet)}}
+/* an open yard or a hall that the player walks about in */
+function yardKit(){const root=new THREE.Group();inScene.add(root);const solids=[];
+ const put=(x,z,ry,make,soft)=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry||0;make(g);root.add(g);if(!soft){g.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(g);solids.push([b.min.x,b.max.x,b.min.z,b.max.z])}return g};
+ const floor=(w,d,c,x,y,z)=>{const f=new THREE.Mesh(new THREE.PlaneGeometry(w,d),C_(c,2));f.rotation.x=-Math.PI/2;f.position.set(x,y,z);root.add(f)};
+ const sign=(t,w,x,y,z,bg)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,w/5),new THREE.MeshBasicMaterial({map:label(t,640,128,bg||'#11141c'),side:THREE.DoubleSide}));m.position.set(x,y,z);root.add(m)};
+ const man=(t,x,z,ry,solid=true)=>{t.position.set(x,0,z);t.rotation.y=ry;root.add(t);if(solid)solids.push([x-.25,x+.25,z-.25,z+.25]);return t};
+ const truck=(x,z,ry)=>put(x,z,ry,g=>g.add(amfTruck()));
+ return{root,solids,put,floor,sign,man,truck}}
+const holdGun=(t,len=.7)=>{for(const a of t.userData.arms)a.rotation.x=1.3;box(.07,.09,len,0x0a0a0c,.12,1.36,-.42,t);return t};
+const RAIDS={arms:{n:'وكر تجار السلاح',e:'🔫',loot:'أسلحة وذخيرة',pay:9000},drugs:{n:'وكر تجار المخدرات',e:'📦',loot:'كمية كبيرة من المخدرات',pay:8000}};
+function buildAmf(){const K=yardKit(),{root,solids,put,floor,sign,man,truck}=K;
+ floor(300,300,0x9b968a,0,0,0);floor(34,22,0x6f6a62,0,.012,2);landscape(root,150,-10);
+ put(0,-18,0,g=>{box(34,8,9,0x2d3340,0,4,0,g);box(35,.6,10,0x8a8f96,0,8.3,0,g);for(let x=-14;x<=14;x+=4)for(const y of[2.2,5.6])if(Math.abs(x)>2||y>4)box(2.2,1.7,.12,0x8fa6b8,x,y,4.55,g);box(3.2,3.2,.2,0x0c0d11,0,1.6,4.58,g)});sign('قطاع الأمن المركزي',13,0,7,-13.35);
+ for(const[x,z,w,d]of[[-32,6,.6,48],[32,6,.6,48],[-18,30,28,.6],[18,30,28,.6]]){box(w,2.4,d,0xbfb5a0,x,1.2,z,root);solids.push([x-w/2,x+w/2,z-d/2,z+d/2])}
+ for(const x of[-22,-15,-8])truck(x,-7,Math.PI);
+ /* the company on parade, shields in front */
+ const ranks=[];for(let r=0;r<3;r++)for(let c=0;c<7;c++){const t=man(amfMan(),3+c*1.5,-4+r*2,0,false);box(.6,1,.05,C_(0x8fa6b8,120),-.1,1,-.38,t);for(const a of t.userData.arms)a.rotation.x=.8;ranks.push(t)}solids.push([2.4,12.6,-4.6,.6]);
+ /* special operations: masked, armed, by their own truck */
+ sign('العمليات الخاصة',6,21,3.4,6,'#3a0d0d');truck(21,3,Math.PI/2);
+ for(let i=0;i<5;i++){const t=holdGun(man(amfMan(true),17+i*2,9,Math.PI));box(.3,.16,.1,0x07080a,0,1.76,-.15,t)}
+ const boss=man(amfMan(),-3,8,Math.PI);box(.07,.07,.02,0xd9b03a,0,2,-.23,boss);
+ const raid=k=>chat(RAIDS[k].e+' مأمورية',(save.intel?'تحريات الأمن الوطني أكدت المكان، والمكافأة هتزيد. ':'')+'هنداهم '+RAIDS[k].n+'. القوة جاهزة بالمدرعات.',[['يلا بينا',()=>{chatEnd('اتحرك!');startRaid(k)}],['استنى',()=>chatEnd('تمام يا فندم.')]]);
+ return{root,solids,lows:[],highs:[],outdoor:true,sky:0x9fc8e6,start:{x:0,z:18},tick:()=>{},
+  spots:[{x:-3,z:6,r:2.6,label:'📋 المأموريات',go:()=>chat('📋 غرفة العمليات','أهلًا يا '+rankOf('police').n+'. عندنا مأموريتين، الأمن المركزي مبيتحركش غير على التقيل.',[['🔫 تجار السلاح',()=>raid('arms')],['📦 تجار المخدرات',()=>raid('drugs')],['رجوع',()=>chatEnd('تمام.')]])},
+   {x:-15,z:-2,r:3,label:'🛡️ اركب المدرعة',go:()=>{exitIndoor();if(mode!=='town')return;if(job)stopJob();save.copCar='apc';persist();startJob('police');toast('ركبت المدرعة. اطلع على البلاغ',4)}},
+   {x:0,z:27,r:2.6,label:'🚪 اخرج من القطاع',go:exitIndoor}]}}
+function openAmf(){exitIndoor();openRoom(buildAmf(),'amf');amfDress()}
+function startRaid(k){exitIndoor();openRoom(buildRaid(k),'raid');amfDress(true);gunSet('rifle');toast('أنت قدام '+RAIDS[k].n+'. اتقدم ورا السواتر، ودوس 🔥 للضرب',5)}
+function buildRaid(k){const D=RAIDS[k],K=yardKit(),{root,solids,put,floor,sign,man,truck}=K,V=(x,y,z)=>new THREE.Vector3(x,y,z);
+ floor(300,300,0xb89c6c,0,0,0);landscape(root,150,-10);
+ for(const[x,z,w,d]of[[-34,-10,.8,80],[34,-10,.8,80],[0,-50,68,.8],[0,30,68,.8]]){box(w,1.6,d,0x8a6a4a,x,.8,z,root);solids.push([x-w/2,x+w/2,z-d/2,z+d/2])}
+ /* the hideout: mud-brick houses, crates and barrels to hide behind */
+ for(const[x,z,w,d,c]of[[-18,-34,12,9,0xa98a66],[4,-40,14,9,0xb79a74],[21,-30,10,10,0x9a7d5c],[-24,-14,8,8,0xb79a74],[23,-8,8,9,0xa98a66]]){put(x,z,0,g=>{box(w,3.8,d,c,0,1.9,0,g);box(w+.4,.3,d+.4,0x6a4a2c,0,3.95,0,g);box(1.4,2.2,.1,0x2a1c10,0,1.1,d/2+.03,g);for(const sx of[-w/3,w/3])box(1.1,.9,.1,0x1d2a36,sx,2.2,d/2+.03,g)})}
+ for(const[x,z]of[[-10,-22],[-2,-27],[9,-23],[15,-17],[-15,-6],[-4,-10],[8,-6],[0,3],[-12,8],[13,9]])put(x,z,0,g=>{box(2.4,1.1,.9,0x6a5a30,0,.55,0,g);box(1,.6,.7,0x7a6a3a,.4,1.4,0,g);cyl(.45,1,0x3f5a6a,1.9,.5,0,g,12)});
+ for(let i=0;i<9;i++){const x=-6+(i%5)*2.2,z=-33+(i/5|0)*1.4;box(1.1,.5,.7,k==='arms'?0x4a5a2a:0xd8cfc0,x,.25,z,root)}
+ sign(D.n,8,0,5.6,-35.4,'#5a1a14');for(const x of[-9,9])truck(x,24,0);
+ const houses=[[-24,-12,-38.5,-29.5],[-3,11,-44.5,-35.5],[16,26,-35,-25],[-28,-20,-18,-10],[19,27,-12.5,-3.5]],blocked=(x,z)=>houses.some(([a,b,c,d])=>x>a&&x<b&&z>c&&z<d);
+ const seen=(a,b)=>{const n=Math.ceil(a.distanceTo(b));for(let i=1;i<n;i++)if(blocked(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n))return false;return true};
+ /* the gang */
+ const shirts=[0x7a2f2a,0x3a4a3a,0x5a4a6a,0x222222,0x8a6a2a,0x2f4f6f],gang=[[-18,-27],[-7,-24],[2,-29],[10,-20],[17,-23],[24,-17],[-22,-7],[-13,-18],[5,-33],[14,-34],[-2,-15],[19,-2]].map(([x,z],i)=>{const t=holdGun(man(person(shirts[i%6],i%3?0x1a1a1a:null),x,z,Math.PI,false),.6);return{g:t,hp:3,home:[x,z],cool:2+i*.4,down:0,gone:false,give:false}});
+ /* our men advance with you */
+ const team=Array.from({length:8},(_,i)=>{const x=-10.5+i*3,t=holdGun(man(amfMan(true),x,19,0,false));return{g:t,x,cool:3+i*.7}});
+ let hp=100,over=false,caught=0,time=0;
+ const alive=()=>gang.filter(m=>!m.gone&&!m.give);
+ const hit=(m,n)=>{if(m.gone||m.give||over)return;m.hp-=n;bang(5000,.1,.2);if(m.hp<=0){m.gone=true;m.down=.001;toast('🎯 سقط واحد. فاضل '+alive().length,1.5)}
+  const l=alive();if(l.length&&l.length<=3)for(const q of l)if(!q.give){q.give=true;for(const a of q.g.userData.arms)a.rotation.x=3;q.g.children[q.g.children.length-1].visible=false;toast('🙌 الباقي بيسلّم نفسه! قرّب واقبض عليهم',5)}};
+ const finish=win=>{if(over)return;over=true;gunOff();const pay=D.pay+(save.intel?3000:0);
+  if(win){save.money+=pay;if(save.intel)save.intel--;save.cases=(save.cases||0)+1;addXP('police',50);persist();addNews('👮 الداخلية تداهم '+D.n,'قوات الأمن المركزي ضبطت '+D.loot+' وقبضت على المتهمين.');
+   chat('✅ المأمورية نجحت','اتضبطت '+D.loot+'. المكافأة '+pay+' ج، ونقاط خدمة ليك. المتهمين في طريقهم للمحكمة.',[['ارجع القطاع',()=>{chatEnd('تمام يا فندم.');openAmf()}]])}
+  else chat('❌ المأمورية فشلت','اتصبت، والقوة سحبتك على المدرعة. جرّب تاني واستخبى ورا السواتر.',[['ارجع القطاع',()=>{chatEnd('حاضر.');openAmf()}]])};
+ const R={root,solids,lows:[],highs:[],spots:[],outdoor:true,sky:0xd9c9a8,start:{x:0,z:17},speed:5};
+ R.combat={guns:{rifle:'scar',scar:'sniper',sniper:'rifle'},
+  ray:(o,d,max)=>{let best=null,bt=max;for(const m of gang){if(m.gone||m.give)continue;const w=V(m.g.position.x,1.3,m.g.position.z).sub(o),t=w.dot(d);if(t>0&&t<bt&&w.addScaledVector(d,-t).length()<1.15){const p=V(m.g.position.x,1.3,m.g.position.z);if(seen(o,p)){best=m;bt=t}}}
+   return best&&{t:bt,p:V(best.g.position.x,1.3,best.g.position.z),hit:g=>hit(best,g==='sniper'?3:1)}},
+  splash:()=>{}};
+ R.tick=(now,dt)=>{time+=dt;colHud.hidden=false;colHud.textContent=D.e+' المطلوبين '+alive().length+(gang.some(m=>m.give&&!m.gone)?' · سلّموا '+gang.filter(m=>m.give&&!m.gone).length:'')+' · ❤️ '+Math.max(0,Math.round(hp));
+  const me_p=V(indoor.x,1.3,indoor.z),A=alive();if(!over&&hp<100)hp=Math.min(100,hp+1.5*dt);
+  for(const m of gang){if(m.down){m.down+=dt;m.g.rotation.x=-Math.min(1.5,m.down*5);continue}if(m.give)continue;
+   const p=m.g.position,dx=indoor.x-p.x,dz=indoor.z-p.z,dist=Math.hypot(dx,dz);m.g.rotation.y=Math.atan2(-dx,-dz);
+   if(!over&&time>4&&(m.cool-=dt)<=0){m.cool=1.8+Math.random()*2;const from=V(p.x,1.36,p.z);
+    if(dist<38&&seen(from,me_p)&&Math.random()<.6){const d=me_p.clone().sub(from).normalize();R.war.flash(from.clone().addScaledVector(d,.8),d,.14);const ok=Math.random()<.4;R.war.tracer(from,ok?me_p:me_p.clone().add(V((Math.random()-.5)*3,Math.random(),0)));bang(3600,.14,.25);if(ok){hp-=7;gun.shake=.15;if(hp<=0)finish(false)}}}}
+  for(const q of team){const p=q.g.position,goal=A.length?Math.max(-2,11-time*.25):-24;if(Math.abs(p.z-goal)>.4&&time>2){const nz=p.z+Math.sign(goal-p.z)*1.4*dt;if(!solids.some(([a,b,c,d])=>p.x>a&&p.x<b&&nz>c&&nz<d&&b-a<30)){p.z=nz;stride(q.g,time+q.x,true);for(const a of q.g.userData.arms)a.rotation.x=1.3}}
+   if(!over&&A.length&&time>5&&(q.cool-=dt)<=0){q.cool=3.5+Math.random()*3;const m=A[Math.random()*A.length|0],from=V(p.x,1.36,p.z),to=V(m.g.position.x,1.3,m.g.position.z);if(from.distanceTo(to)<45&&seen(from,to)){const d=to.clone().sub(from).normalize();q.g.rotation.y=Math.atan2(-d.x,-d.z);R.war.flash(from.clone().addScaledVector(d,.8),d,.12);R.war.tracer(from,to);bang(3800,.12,.15);if(Math.random()<.18)hit(m,1)}}}
+  for(const m of gang)if(m.give&&!m.gone&&!over&&Math.hypot(indoor.x-m.g.position.x,indoor.z-m.g.position.z)<2.6){m.gone=true;caught++;m.g.visible=false;save.cases=(save.cases||0)+1;toast('🚔 قبضت على متهم',2)}
+  if(!over&&!gang.some(m=>!m.gone))finish(true)};
+ armWar(R,{put,man:()=>new THREE.Group(),spin:[]});R._dbg={gang,team,get hp(){return hp},hit,finish};return R}
+function buildNsec(){const R=room({w:22,d:15,wall:0xd8d2c4}),{F,put,B,Cy,floorPlane,root}=R;
+ floorPlane(-11,11,-7.5,7.5,'wood');
+ put(0,-7.3,0,g=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(8,1.4),new THREE.MeshBasicMaterial({map:label('قطاع الأمن الوطني',640,120,'#3a2f24')}));m.position.y=2.6;g.add(m)},true);
+ put(-7,-7.25,0,g=>[0xce1126,0xffffff,0x111111].forEach((c,i)=>B(g,1.8,.34,.03,new THREE.MeshBasicMaterial({color:c}),0,2.9-i*.34,0)),true);
+ F.desk(0,-3.8,Math.PI);const chief=person(0x1c1f26,null);chief.position.set(0,0,-4.9);chief.rotation.y=Math.PI;root.add(chief);
+ for(const x of[-8,8])for(const z of[-1,3]){F.desk(x,z,0);put(x,z-.2,0,g=>{B(g,.9,.6,.06,C_(0x0b0d12,150),0,1.15,0);B(g,.8,.5,.02,new THREE.MeshBasicMaterial({color:0x1f6f8f}),0,1.15,.04)},true);F.chair(x,z+1.1,Math.PI,0x222222);const o=person(0x2f3a4a,null);o.position.set(x,-.38,z+1.1);o.userData.legs.forEach(l=>l.rotation.x=1.5);o.userData.arms.forEach(a=>a.rotation.x=.9);root.add(o)}
+ F.plant(-10,-6.4);F.plant(10,-6.4);F.chandelier(0,0,.8);
+ R.start={x:0,z:5};R.spots=[{x:0,z:-2,r:2.4,label:'🗂️ كلّم رئيس القطاع',go:()=>chat('🕵️ رئيس القطاع','أهلًا يا '+rankOf('police').n+'. شغلنا تحريات ومعلومات. عندك معلومات مؤكدة: '+(save.intel||0)+'.',[
+    ['اديني مهمة تحريات',()=>{chatEnd('راقب المكان وارجع بالتقرير.',()=>{exitIndoor();if(job)stopJob();startJob('nsec')})}],['المعلومات دي بتفيد في إيه؟',()=>chatEnd('روح بيها قطاع الأمن المركزي، المأمورية اللي وراها تحريات مكافأتها أكبر بـ ٣٠٠٠ ج.')],['سلام',()=>chatEnd('مع السلامة.')]])},
+   {x:0,z:6.6,r:1.8,label:'🚪 اخرج',go:exitIndoor}];return R}
 
 /* ---------- the police desk ---------- */
 {const s0=$('say').onsubmit;$('say').onsubmit=e=>{if(!sayH)return s0(e);e.preventDefault();const t=$('txt').value.trim();if(!t)return;$('txt').value='';const f=sayH;sayH=null;$('say').hidden=true;msg(t,true);f(t)}}
@@ -5583,7 +5694,7 @@ function gunSet(kind){if(gun.mesh){gun.mesh.parent&&gun.mesh.parent.remove(gun.m
  if(kind){gun.ammo=GUNDEF[kind].mag;if(kind!=='tank'){gun.mesh=gunModel(kind);gun.mesh.scale.setScalar(1.2)}}
  const war=!!(indoor&&indoor.R.combat);fireB.hidden=gunB.hidden=false;rangeB.hidden=warB.hidden=war;scopeB.hidden=kind!=='sniper';if(kind!=='sniper')gun.scope=false;gunLabel();if(!kind)fireB.hidden=true}
 function gunOff(){gunSet(null);gun.kind=null;fireB.hidden=gunB.hidden=rangeB.hidden=warB.hidden=xh.hidden=true;gun.hits=0;gun.shake=0}
-gunB.onclick=()=>{const R=indoor&&indoor.R;if(!R)return;if(R.combat){if(gun.kind==='tank')R.combat.leaveTank();else gunSet({rifle:'scar',scar:'sniper',sniper:'mg',mg:'rpg',rpg:'nade',nade:'rifle'}[gun.kind])}else gunSet({rifle:'mg',mg:'rpg',rpg:null,null:'rifle'}[gun.kind])};
+gunB.onclick=()=>{const R=indoor&&indoor.R;if(!R)return;if(R.combat){if(gun.kind==='tank')R.combat.leaveTank();else gunSet(R.combat.guns?R.combat.guns[gun.kind]:{rifle:'scar',scar:'sniper',sniper:'mg',mg:'rpg',rpg:'nade',nade:'rifle'}[gun.kind])}else gunSet({rifle:'mg',mg:'rpg',rpg:null,null:'rifle'}[gun.kind])};
 fireB.onpointerdown=e=>{e.preventDefault();audio();gun.held=true};
 for(const ev of['pointerup','pointercancel','pointerleave'])fireB.addEventListener(ev,()=>gun.held=false);
 fireB.oncontextmenu=e=>e.preventDefault();
@@ -5675,8 +5786,9 @@ let worn=null;
 function dress(){if(worn)return;copLook(false);const u=uniform(),swap=[],hide=[];hero.traverse(o=>{if(!o.isMesh)return;const c=o.material.color&&o.material.color.getHex();if(c===0x1f3f8f||c===0x2a3a52){swap.push([o,o.material]);o.material=u}else if(c===0x14181d){hide.push(o);o.visible=false}});
  const kit=new THREE.Group(),h=new THREE.Mesh(pg_('herohelmet',()=>new THREE.SphereGeometry(.215,14,8,0,Math.PI*2,0,Math.PI/2)),u);h.position.y=1.87;kit.add(h);box(.44,.09,.3,0x4a3b22,0,.95,0,kit);const kneel=new THREE.Group(),limb=(x,y,z,rx,len)=>{const m=new THREE.Mesh(pg_('kl'+len,()=>new THREE.CylinderGeometry(.1,.085,len,8)),u);m.position.set(x,y,z);m.rotation.x=rx;kneel.add(m)};
  limb(.13,.9,-.22,Math.PI/2,.46);limb(.13,.68,-.45,0,.44);box(.17,.2,.34,0x6e5a34,.13,.53,-.5,kneel);limb(-.13,.7,.02,-.25,.46);limb(-.13,.53,.3,Math.PI/2,.46);box(.17,.22,.2,0x6e5a34,-.13,.56,.56,kneel);kneel.visible=false;kit.add(kneel);
- insignia(kit,'army',0xf2c53d,1.645);if(isOfficer('army')){h.visible=false;const beret=cyl(.2,.085,0x7a1218,.03,2.0,0,kit,14);beret.rotation.z=-.14}box(.36,.3,.06,0x5f5c38,0,1.33,-.18,kit);for(const sx of[-.13,.13])box(.19,.2,.34,0x6e5a34,sx,.1,-.04,kit);hero.add(kit);worn={swap,hide,kit,kneel}}
-function undress(){if(!worn)return;for(const[o,m]of worn.swap)o.material=m;for(const o of worn.hide)o.visible=true;hero.remove(worn.kit);for(const l of hero.userData.legs)l.visible=true;hero.position.y=0;worn=null}
+ insignia(kit,'army',0xf2c53d,1.645);if(rankOf('army').officer){h.visible=false;const beret=cyl(.2,.085,0x7a1218,.03,2.0,0,kit,14);beret.rotation.z=-.14}box(.36,.3,.06,0x5f5c38,0,1.33,-.18,kit);for(const sx of[-.13,.13])box(.19,.2,.34,0x6e5a34,sx,.1,-.04,kit);hero.add(kit);worn={swap,hide,kit,kneel}}
+function redress(){if(worn){const again=worn.again;undress();again?again():dress()}copLook(false)}
+function undress(){if(!worn)return;for(const o of worn.extra||[])o.parent&&o.parent.remove(o);for(const[o,m]of worn.swap)o.material=m;for(const o of worn.hide)o.visible=true;hero.remove(worn.kit);for(const l of hero.userData.legs)l.visible=true;hero.position.y=0;worn=null}
 
 const kneelB=document.createElement('button');kneelB.id='bKneel';kneelB.hidden=true;
 const warB=document.createElement('button'),warHud=document.createElement('div'),warBar=document.createElement('div'),warEnd=document.createElement('div');
@@ -6064,7 +6176,7 @@ const GRAD_GUESTS_BEFORE=1798902749904;
 /* college years, ranks and scores belong to the account: keep the best of the phone and the server */
 function keepProgress(uid,user,w){let o={};try{o=JSON.parse(localStorage.getItem('sekka_on')||'{}')}catch(e){}if(o.uid&&o.uid!==uid)o={};
  for(const k of['study','xp','shoot']){const out_={};for(const src of[save[k],o[k],w[k]])for(const f in src||{})if(Number.isFinite(src[f]))out_[f]=Math.max(out_[f]||0,src[f]);save[k]=out_}
- save.cases=Math.max(0,Number.isFinite(w.cases)?w.cases:o.cases||save.cases||0);if(!save.copCar&&o.copCar)save.copCar=o.copCar;if(!save.lap&&o.lap)save.lap=o.lap;save.uid=uid;
+ save.cases=Math.max(0,Number.isFinite(w.cases)?w.cases:o.cases||save.cases||0);if(!save.copCar&&o.copCar)save.copCar=o.copCar;if(!save.lap&&o.lap)save.lap=o.lap;save.uid=uid;save.pick=w.pick||o.pick||save.pick||{};save.intel=Number.isFinite(w.intel)?w.intel:o.intel||save.intel||0;
  const born=Date.parse(user.metadata&&user.metadata.creationTime);
  if(user.isAnonymous&&born<GRAD_GUESTS_BEFORE)save.study.army=1200}
 
@@ -6101,7 +6213,7 @@ function state(){const p={name:me_.name,car:save.car,col:String(colorOf()),mc:mc
  return p}
 setInterval(()=>{if(!me_)return;const p=state(),j=JSON.stringify(p),now=Date.now();
  if(j!==sent||now-beat>10000){sent=j;beat=now;db.ref('players/'+me_.uid).set(p).catch(()=>{})}},200);
-setInterval(()=>{if(!me_)return;const w={name:me_.name,money:Math.round(save.money),villas:save.villas||[],owned:save.owned||[],study:save.study||{},xp:save.xp||{},shoot:save.shoot||{},cases:save.cases||0},j=JSON.stringify(w);
+setInterval(()=>{if(!me_)return;const w={name:me_.name,money:Math.round(save.money),villas:save.villas||[],owned:save.owned||[],study:save.study||{},xp:save.xp||{},shoot:save.shoot||{},cases:save.cases||0,pick:save.pick||{},intel:save.intel||0},j=JSON.stringify(w);
  if(j!==walletSent){walletSent=j;db.ref('wallet/'+me_.uid).set(w).catch(()=>{})}},2000);
 
 /* draw the other players' cars with their names */
