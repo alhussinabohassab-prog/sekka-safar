@@ -97,7 +97,7 @@ select,input{background:#0c1117;border:1px solid var(--line);border-radius:10px;
 #bSiren[aria-pressed=true]{background:#c62a20;color:#fff}
 </style>
 <script>addEventListener('error',e=>{const d=document.createElement('div');d.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#7a1f1f;color:#fff;padding:8px;border-radius:8px;font:12px monospace;direction:ltr';d.textContent='خطأ: '+e.message+' @'+e.lineno;d.onclick=()=>d.remove();document.body.appendChild(d)})</script>
-<script>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(/^\d+$/.test(t)&&+t>1798866692&&!location.search.includes('v='+t))location.replace(location.pathname+'?v='+t)}).catch(()=>{})</script>
+<script>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(/^\d+$/.test(t)&&+t>1798880139&&!location.search.includes('v='+t))location.replace(location.pathname+'?v='+t)}).catch(()=>{})</script>
 </head>
 <body>
 <div id="app">
@@ -5135,15 +5135,77 @@ function buildCollege(k){const C=COLLEGE[k],R=room({w:24,d:18,wall:C.wall}),{F,p
  F.plant(-11,-8);F.plant(11,-8);F.chandelier(0,0,.8);
  R.start={x:0,z:7};R.spots=[{x:0,z:-4.2,r:2.4,label:'📋 كلّم المدرب',go:()=>{const t=studied(k);chat(C.e+' '+C.n,vip?'أهلًا يا فندم، حضرتك ظابط أصلًا.':t>=GRAD?'مبروك التخرج '+C.boss+'.':'إنت في السنة '+(1+(t/YEAR|0))+' من ٤. فاضل '+mmss(GRAD-t)+' دقيقة على التخرج. المدة بتتحسب وإنت جوه الكلية بس، ولو خرجت بتكمّل من مكانك.',[['تمام',()=>chatEnd('شد حيلك.')]])}},
   {x:0,z:8.2,r:1.8,label:'🚪 اخرج من الكلية',go:exitIndoor}];
- let last=0,saved=0;
- R.tick=now=>{const d=(now-last)/1000;last=now;colHud.hidden=false;
-  if(vip){colHud.textContent=C.e+' حضرتك ظابط يا فندم';return}
+ R.spots.push({x:10,z:1,r:2.4,label:'🏃 حوش التدريب',go:()=>openYard(k)});
+ put(11.8,1,0,g=>{B(g,.15,2.6,2.2,C_(0x3a2416,60),0,1.3,0);B(g,.06,.5,1.6,new THREE.MeshBasicMaterial({color:0x2f8f5a}),-.1,2.2,0)},true);
+ const study=studyClock(k);R.tick=now=>{colHud.textContent=study(now)};
+ return R}
+/* time inside the college (classroom or yard) counts towards the four years */
+function studyClock(k){const C=COLLEGE[k];let last=0,saved=0;
+ return now=>{const d=(now-last)/1000;last=now;colHud.hidden=false;
+  if(vip)return C.e+' حضرتك ظابط يا فندم';
   let t=studied(k);
   if(t<GRAD&&d>0&&d<1&&!document.hidden){const y=t/YEAR|0;t=Math.min(GRAD,t+d);(save.study=save.study||{})[k]=t;
    if(t>=GRAD){persist();copLook(false);toast('🎉 مبروك! اتخرجت من '+C.n+' وبقيت ظابط',6);addNews('🎉 دفعة جديدة من '+C.n,'خريج جديد انضم للظباط النهارده.')}
    else if((t/YEAR|0)>y){persist();toast('📚 نجحت! إنت دلوقتي في السنة '+(1+(t/YEAR|0)),4)}
    else if((saved+=d)>5){saved=0;persist()}}
-  colHud.textContent=t>=GRAD?C.e+' متخرج، إنت ظابط ✅':C.e+' السنة '+(1+(t/YEAR|0))+' من ٤ · '+mmss(YEAR-t%YEAR)};
+  return t>=GRAD?C.e+' متخرج، إنت ظابط ✅':C.e+' السنة '+(1+(t/YEAR|0))+' من ٤ · '+mmss(YEAR-t%YEAR)}}
+function openYard(k){exitIndoor();openRoom(buildYard(k),k+'yard');if(k==='army')dress();toast('حوش التدريب: لياقة على اليمين، ورماية على الشمال',5)}
+/* the training yard: running, push-ups, pull-ups and a shooting range */
+function buildYard(k){const C=COLLEGE[k],army=k==='army';
+ const root=new THREE.Group();inScene.add(root);const solids=[];
+ const put=(x,z,ry,make,soft)=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry||0;make(g);root.add(g);if(!soft){g.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(g);solids.push([b.min.x,b.max.x,b.min.z,b.max.z])}return g};
+ const cadet=()=>army?troop('soldier',false):person(C.col,0x14181d);
+ const man=(rank,x,z,ry,armed)=>{const t=army?troop(rank,armed):person(C.col,0x14181d);t.position.set(x,0,z);t.rotation.y=ry;root.add(t);solids.push([x-.25,x+.25,z-.25,z+.25]);return t};
+ const floor=(w,d,c,x,y,z)=>{const f=new THREE.Mesh(new THREE.PlaneGeometry(w,d),C_(c,2));f.rotation.x=-Math.PI/2;f.position.set(x,y,z);root.add(f)};
+ floor(360,360,0xc9b184,0,0,0);floor(22,34,0x4f8f43,11,.012,9);
+ landscape(root,150,-10);
+ /* the college building and its wall */
+ put(0,-16,0,g=>{box(36,9,8,C.col,0,4.5,0,g);box(37,.6,9,0xe8e2d0,0,9.3,0,g);for(let x=-15;x<=15;x+=5)for(const y of[2.4,6.2])if(x||y>4)box(2.4,2,.15,0x2c3a48,x,y,4.05,g);box(3.4,3.4,.2,0x3b2a1a,0,1.7,4.08,g);
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(12,2.2),new THREE.MeshBasicMaterial({map:label(C.n,640,140,'#'+new THREE.Color(C.col).getHexString())}));m.position.set(0,8,4.15);g.add(m)});
+ for(const[x,z,w,d]of[[-45,10,.6,52],[25,10,.6,52],[-10,36,70,.6]]){box(w,2.2,d,0xd8cbb0,x,1.1,z,root);solids.push([x-w/2,x+w/2,z-d/2,z+d/2])}
+ /* running track */
+ const track=[[4,24],[4,-4],[19,-4],[19,24]];
+ floor(3,31,0xa5533a,4,.02,10);floor(3,31,0xa5533a,19,.022,10);floor(18,3,0xa5533a,11.5,.024,-4);floor(18,3,0xa5533a,11.5,.026,24);
+ for(const[x,z]of track)put(x+(x<10?-1.9:1.9),z,0,g=>{cyl(.22,.7,0xe8781c,0,.35,0,g,10);cyl(.24,.14,0xffffff,0,.45,0,g,10)});
+ const marker=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,5,16,1,true),new THREE.MeshBasicMaterial({color:0x37e06a,transparent:true,opacity:.35,side:THREE.DoubleSide,depthWrite:false}));marker.visible=false;marker.userData.solo=true;root.add(marker);
+ const sign=(t,x,z)=>put(x,z,0,g=>{box(.12,2,.12,0x666666,0,1,0,g);const m=new THREE.Mesh(new THREE.PlaneGeometry(3.4,.9),new THREE.MeshBasicMaterial({map:label(t,420,110,'#2f5233'),side:THREE.DoubleSide}));m.position.y=2.4;g.add(m)},true);
+ /* push-up mat and pull-up bar */
+ floor(3,3,0x22324a,9,.04,5);sign('تمرين الضغط',9,2.8);
+ put(15,3.6,0,g=>{for(const x of[-1,1])cyl(.08,2.5,0x555a60,x,1.25,0,g,10);const bar=cyl(.05,2.1,0xc8ccd0,0,2.45,0,g,10);bar.rotation.z=Math.PI/2},true);
+ solids.push([13.9,14.1,3.5,3.7],[15.9,16.1,3.5,3.7]);sign('العقلة',15,2.4);
+ floor(3,3,0x22324a,15,.04,4.2);
+ /* cadets training */
+ const runners=[0,1,2].map(i=>{const m=cadet();m.userData.solo=true;root.add(m);return{m,d:i*6}});
+ const pushers=[0,1,2].map(i=>{const m=cadet();m.position.set(8+i*2.4,.3,15);m.rotation.order='YXZ';m.rotation.x=-Math.PI/2;for(const a of m.userData.arms)a.rotation.x=1.57;root.add(m);return m});
+ const coach=man('officer',0,8,Math.PI,false);
+ const per=[28,15,28,15],lap=86,at=d=>{d%=lap;for(let i=0;i<4;i++){const a=track[i],b=track[(i+1)%4];if(d<=per[i])return[a[0]+(b[0]-a[0])*d/per[i],a[1]+(b[1]-a[1])*d/per[i],Math.atan2(-(b[0]-a[0]),-(b[1]-a[1]))];d-=per[i]}return[track[0][0],track[0][1],0]};
+ /* ---- the player's exercises ---- */
+ const study=studyClock(k);let mode_=null,run=null,reps=0,rep=0,test=null,msg_='';
+ const stop=()=>{mode_=null;hero.rotation.x=0;hero.rotation.order='XYZ';for(const a of hero.userData.arms)a.rotation.x=0};
+ const station=(key_,x,z,idle,busy_,goal,done)=>({x,z,r:2.2,get label(){return mode_===key_?busy_+' '+reps+'/'+goal:idle},go:()=>{if(run||test){toast('خلّص التمرين اللي شغال الأول',2);return}if(mode_!==key_){stop();mode_=key_;reps=0;rep=0;toast('دوس على الزرار مرة لكل عدّة. لو مشيت التمرين بيقف',3);return}if(rep>0)return;rep=.0001},goal,done,key_});
+ const push=station('push',9,5,'💪 ابدأ تمرين الضغط','💪 اضغط!',20,()=>'🔥 خلصت ٢٠ ضغط! عاش يا بطل'),pull=station('pull',15,4,'🏋️ ابدأ العقلة','🏋️ اشد!',10,()=>'🔥 خلصت ١٠ عقلة! وحش');
+ const runSpot={x:4,z:24,r:2.4,get label(){return run?'⏹️ وقف الجري':'🏃 ابدأ لفة الجري'},go:()=>{if(run){run=null;marker.visible=false;return}if(test){toast('خلّص الرماية الأول',2);return}stop();run={i:1,t:0};toast('اجري ورا العمود الأخضر، لفة كاملة',3)}};
+ const shootSpot={x:-22.5,z:19.5,r:2.6,get label(){return test?'⏹️ وقف الاختبار':'🎯 اختبار الرماية (دقيقة)'},go:()=>{if(test){endTest(false);return}if(run){toast('خلّص الجري الأول',2);return}stop();indoor.x=-22.5;indoor.z=19.5;ly=Math.PI/2;lp=0;gunSet('rifle');gun.hits=0;test={t:60};toast('دوس على 🔥 واسحب على الشاشة عشان تنشّن. معاك دقيقة',4)}};
+ const endTest=full=>{const h=gun.hits;test=null;gunOff();if(full){const best=Math.max(h,(save.shoot||{})[k]||0);(save.shoot=save.shoot||{})[k]=best;persist();toast('🎯 نتيجتك '+h+' إصابة · أحسن نتيجة '+best+(h>=15?' · قناص!':''),6)}};
+ const R={root,solids,lows:[],highs:[],outdoor:true,sky:0x9fc8e6,start:{x:0,z:14},men:()=>root.children.filter(o=>o.userData.arms),speed:6,
+  spots:[runSpot,push,pull,shootSpot,{x:0,z:-10.5,r:2.6,label:'🏫 ارجع الفصل',go:()=>{exitIndoor();openCollege(k)}},{x:0,z:33,r:2.6,label:'🚪 اخرج من الكلية',go:exitIndoor}]};
+ put(0,35.6,0,g=>{box(3.6,3,.2,0x3b2a1a,0,1.5,0,g)},true);sign('ميدان الرماية',-22,9);
+ let clock=0;R.tick=(now,dt)=>{clock+=dt;
+  runners.forEach(r=>{r.d+=dt*3.2;const[x,z,h]=at(r.d);r.m.position.set(x+.9,0,z+.5);r.m.rotation.y=h;stride(r.m,now/1000+r.d,true)});
+  pushers.forEach((m,i)=>m.position.y=.22+.22*Math.abs(Math.sin(clock*2+i)));
+  const st=mode_==='push'?push:mode_==='pull'?pull:null;
+  if(st){if(Math.hypot((stick.x||0)+(key.R?1:0)-(key.L?1:0),(stick.y||0)+(key.G?1:0)-(key.B?1:0))>.3){stop()}
+   else{if(rep>0){rep+=dt/.7;if(rep>=1){rep=0;reps++;if(reps>=st.goal){toast(st.done(),4);stop()}}}
+    if(mode_){const u=rep>0?Math.sin(rep*Math.PI):0;indoor.x=st.x;indoor.z=st.z;
+     if(mode_==='push'){hero.rotation.order='YXZ';hero.rotation.y=0;hero.rotation.x=-Math.PI/2;hero.position.set(st.x,.5-.3*u,st.z+.9);for(const a of hero.userData.arms)a.rotation.x=1.57;for(const l of hero.userData.legs)l.rotation.x=0}
+     else{hero.position.set(st.x,.3+.5*u,st.z-.4);hero.rotation.y=0;for(const a of hero.userData.arms)a.rotation.x=3.0;for(const l of hero.userData.legs)l.rotation.x=.25*u}}}}
+  marker.visible=!!run;
+  if(run){run.t+=dt;const g=track[run.i%4];marker.position.set(g[0],2.5,g[1]);
+   if(Math.hypot(indoor.x-g[0],indoor.z-g[1])<2.2){run.i++;if(run.i>4){const best=Math.min(run.t,(save.lap||{})[k]||999);(save.lap=save.lap||{})[k]=best;persist();toast('🏁 خلصت اللفة في '+run.t.toFixed(1)+' ثانية · أحسن وقت '+best.toFixed(1),6);run=null;marker.visible=false}else bang(5000,.12,.2)}}
+  if(test){rangeB.hidden=warB.hidden=gunB.hidden=true;if((test.t-=dt)<=0)endTest(true)}
+  msg_=run?'🏃 '+run.t.toFixed(1)+' ث · نقطة '+run.i+' من ٤':test?'🎯 '+gun.hits+' إصابة · فاضل '+Math.ceil(test.t)+' ث':'';
+  colHud.innerHTML='';colHud.append(study(now));if(msg_)colHud.append(document.createElement('br'),msg_)};
+ armWar(R,{put,man,spin:[]});
  return R}
 function openCollege(k){openRoom(buildCollege(k),k);toast('المذاكرة بتتحسب طول ما إنت جوه الكلية 📚',4)}
 function buildCourt(){const R=room({w:24,d:18,wall:0xe9dfc8}),{F,put,B,Cy,floorPlane,root}=R,wood=C_(0x4a2a17,60);
